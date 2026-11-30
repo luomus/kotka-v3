@@ -83,17 +83,7 @@ export class SearchComponent {
     });
   }
 
-  onHeaderClick(event: MouseEvent) {
-    const target = event.target;
-
-    if (
-      target instanceof Element &&
-      !target.closest('[data-collapse-toggle]') &&
-      target.closest('button')
-    ) {
-      return;
-    }
-
+  onToggleCollapse() {
     this.collapsed.update((collapsed) => !collapsed);
 
     if (!this.collapsed()) {

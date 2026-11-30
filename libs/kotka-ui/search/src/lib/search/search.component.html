@@ -2,7 +2,6 @@
   <div
     class="card-header"
     [class.border-0]="collapsed() && contentHidden()"
-    (click)="onHeaderClick($event)"
   >
     <div>
       <button
@@ -12,6 +11,7 @@
         [attr.aria-expanded]="!collapsed()"
         [title]="collapsed() ? 'Expand search' : 'Collapse search'"
         [attr.aria-label]="collapsed() ? 'Expand search' : 'Collapse search'"
+        (click)="onToggleCollapse()"
       >
         <i class="fa" [class.fa-chevron-right]="collapsed()" [class.fa-chevron-down]="!collapsed()"></i>
       </button>
