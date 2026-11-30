@@ -10,13 +10,7 @@ import { FormsModule } from '@angular/forms';
 import {
   KotkaDateAdapter,
   KotkaDateParserFormatter,
-} from '@kotka/ui/components';
-
-function finnishDateParserFormatter(): KotkaDateParserFormatter {
-  const parserFormatter = new KotkaDateParserFormatter();
-  parserFormatter.setDateFormat('finnish');
-  return parserFormatter;
-}
+} from './date-format';
 
 @Component({
   imports: [NgbInputDatepicker, FormsModule],
@@ -62,7 +56,7 @@ function finnishDateParserFormatter(): KotkaDateParserFormatter {
   ],
   providers: [
     { provide: NgbDateAdapter, useClass: KotkaDateAdapter },
-    { provide: NgbDateParserFormatter, useFactory: finnishDateParserFormatter },
+    { provide: NgbDateParserFormatter, useClass: KotkaDateParserFormatter },
   ],
 })
 export class CustomDatepickerComponent implements IDateAngularComp {

@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { WINDOW, HighlightMatchPipe, padDayOrMonth } from '@kotka/ui/core';
+import { WINDOW, HighlightMatchPipe, dateStructToIsoDate } from '@kotka/ui/core';
 import { NgbDate, NgbDatepicker } from '@ng-bootstrap/ng-bootstrap';
 
 export interface AutocompleteSuggestion {
@@ -201,8 +201,10 @@ export class AutocompleteTextareaComponent {
   }
 
   applyDateSuggestion(date: NgbDate, suffix?: string) {
-    const formattedDate = `${date.year}-${padDayOrMonth(date.month)}-${padDayOrMonth(date.day)}`;
-    this.applySuggestion({ value: formattedDate, suffix });
+    const formattedDate = dateStructToIsoDate(date);
+    if (formattedDate) {
+      this.applySuggestion({ value: formattedDate, suffix });
+    }
   }
 
   applySuggestion(suggestion: AutocompleteSuggestion) {

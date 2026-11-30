@@ -76,6 +76,8 @@ $enable-caret: false;
 $input-btn-padding-y-sm:      .1rem;
 $input-btn-padding-x-sm:      .25rem;
 
+$popover-max-width: calc(100vw - 2rem);
+
 :root {
   @each $name, $value in $grid-breakpoints {
     --kotka-breakpoint-#{$name}: #{$value};

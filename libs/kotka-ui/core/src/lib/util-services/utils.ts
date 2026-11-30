@@ -28,8 +28,8 @@ export function isKeyOfObject<T extends object>(key: string | number | symbol, o
   return key in obj;
 }
 
-export function padDayOrMonth(value: number): string {
-  return value < 10 ? `0${value}` : `${value}`;
+export function padNumber(value: number, length = 2): string {
+  return String(value).padStart(length, '0');
 }
 
 export function getEnumValue(value: string | undefined, field: any, fieldType: 'json'|'schema' = 'json'): string {
