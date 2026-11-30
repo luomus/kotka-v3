@@ -9,6 +9,7 @@
     [(ngModel)]="text"
     (ngModelChange)="updateSuggestions()"
     (focus)="updateSuggestions()"
+    (click)="updateSuggestions()"
     (keyup)="onKeyup($event)"
     (keydown)="onKeydown($event)"
     (blur)="onBlur($event)"
@@ -35,21 +36,35 @@
         <ngb-datepicker
           #datepicker
           class="datepicker-dropdown"
-          [style.top.px]="fixedDropdownPosition().top"
-          [style.left.px]="fixedDropdownPosition().left"
+          [style.top.px]="dropdownPosition().top"
+          [style.left.px]="dropdownPosition().left"
           (mousedown)="onDatepickerMousedown($event)"
           (focusout)="onDatepickerFocusout($event)"
           (keydown)="onDatepickerKeydown($event)"
           (dateSelect)="applyDateSuggestion($event, currentSuggestions.suffix)"
         ></ngb-datepicker>
+      } @else if (currentSuggestions.type === 'datetimepicker') {
+        <div
+          #datetimepicker
+          class="datetimepicker-dropdown"
+          [style.top.px]="dropdownPosition().top"
+          [style.left.px]="dropdownPosition().left"
+          (mousedown)="onDatepickerMousedown($event)"
+          (focusout)="onDatepickerFocusout($event)"
+          (keydown)="onDatepickerKeydown($event)"
+        >
+          <kui-datetimepicker
+            (apply)="applyDatetimeSuggestion($event, currentSuggestions.suffix)"
+          ></kui-datetimepicker>
+        </div>
       }
     } @else if (currentSuggestions.length > 0) {
       <div
         #dropdown
         class="dropdown-menu show suggestions-dropdown"
         role="listbox"
-        [style.top.px]="fixedDropdownPosition().top"
-        [style.left.px]="fixedDropdownPosition().left"
+        [style.top.px]="dropdownPosition().top"
+        [style.left.px]="dropdownPosition().left"
       >
         @for (suggestion of currentSuggestions; track suggestion.value; let i = $index) {
           <button

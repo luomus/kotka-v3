@@ -58,6 +58,20 @@ interface ParsedField extends SearchField {
   type: SearchField['type'] | 'exists' | 'unknown';
 }
 
+const TOKEN_START_CHARACTERS: Record<string, Exclude<TokenDataItem['isBetween'], undefined>> = {
+  '"': 'quotes',
+  '[': 'brackets',
+  '{': 'curlyBrackets',
+  '/': 'regex',
+};
+
+const TOKEN_END_CHARACTERS: Record<Exclude<TokenDataItem['isBetween'], undefined>, string[]> = {
+  quotes: ['"'],
+  brackets: [']', '}'],
+  curlyBrackets: [']', '}'],
+  regex: ['/'],
+};
+
 const JOIN_OPERATOR_SUGGESTIONS: AutocompleteSuggestion[] = [
   { value: 'AND', suffix: ' ' },
   { value: 'OR', suffix: ' ' },
@@ -248,20 +262,6 @@ export class TextSearchComponent {
     let separator: TokenData['separator'] = undefined;
     let nextIsEscaped = false;
 
-    const startCharacter: Record<string, Exclude<TokenDataItem['isBetween'], undefined>> = {
-      '"': 'quotes',
-      '[': 'brackets',
-      '{': 'curlyBrackets',
-      '/': 'regex'
-    };
-
-    const endCharacters: Record<Exclude<TokenDataItem['isBetween'], undefined>, string[]> = {
-      quotes: ['"'],
-      brackets: [']', '}'],
-      curlyBrackets: [']', '}'],
-      regex: ['/'],
-    };
-
     const reset = () => {
       if (isBetween) {
         if (isBetween === 'brackets' || isBetween === 'curlyBrackets') {
@@ -279,10 +279,10 @@ export class TextSearchComponent {
     };
 
     for (const char of textBeforeCursor) {
-      if (!nextIsEscaped && !isBetween && startCharacter[char]) {
+      if (!nextIsEscaped && !isBetween && TOKEN_START_CHARACTERS[char]) {
         reset();
-        isBetween = startCharacter[char];
-      } else if (!nextIsEscaped && isBetween && endCharacters[isBetween].includes(char)) {
+        isBetween = TOKEN_START_CHARACTERS[char];
+      } else if (!nextIsEscaped && isBetween && TOKEN_END_CHARACTERS[isBetween].includes(char)) {
         reset();
       } else if (!nextIsEscaped && !isBetween && /[\s()]/.test(char)) {
         reset();

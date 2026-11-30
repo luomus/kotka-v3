@@ -29,8 +29,17 @@
   max-width: 100%;
 }
 
-.datepicker-dropdown {
+.datepicker-dropdown, .datetimepicker-dropdown {
   position: absolute;
-  background-color: white;
+  background-color: $body-bg;
   z-index: $zindex-dropdown;
+}
+
+.datetimepicker-dropdown {
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: $popover-body-padding-y $popover-body-padding-x;
+  border: $popover-border-width solid $popover-border-color;
+  border-radius: $popover-border-radius;
+  box-shadow: $box-shadow;
 }

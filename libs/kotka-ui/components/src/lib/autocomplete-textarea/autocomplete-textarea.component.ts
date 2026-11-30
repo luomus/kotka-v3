@@ -1,4 +1,5 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed, DOCUMENT, effect,
@@ -7,13 +8,20 @@ import {
   input,
   model,
   output,
-  Signal,
   signal,
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { WINDOW, HighlightMatchPipe, dateStructToIsoDate } from '@kotka/ui/core';
-import { NgbDate, NgbDatepicker } from '@ng-bootstrap/ng-bootstrap';
+import {
+  WINDOW,
+  HighlightMatchPipe,
+  dateStructToIsoDate,
+} from '@kotka/ui/core';
+import {
+  NgbDate,
+  NgbDatepicker,
+} from '@ng-bootstrap/ng-bootstrap';
+import { DatetimepickerComponent } from '../datepicker/datetimepicker.component';
 
 export interface AutocompleteSuggestion {
   value: string;
@@ -21,7 +29,7 @@ export interface AutocompleteSuggestion {
 }
 
 export interface SpecialAutocomplete {
-  type: 'datepicker';
+  type: 'datepicker'|'datetimepicker';
   suffix?: string;
 }
 
@@ -31,9 +39,54 @@ export const isSpecialAutocomplete = (suggestions: AutocompleteSuggestion[] | Sp
   return 'type' in suggestions;
 };
 
+function getDropdownPosition(
+  mirror: HTMLDivElement | undefined,
+  textarea: HTMLTextAreaElement | undefined,
+  position: number,
+  window: Window
+) {
+  if (!mirror || !textarea) {
+    return { top: 0, left: 0 };
+  }
+
+  const coordinates = getCursorCoordinates(mirror, textarea, position, window);
+
+  return {
+    top: coordinates.top + coordinates.lineHeight - textarea.scrollTop,
+    left: coordinates.left - textarea.scrollLeft,
+  };
+}
+
+function getCursorCoordinates(
+  mirror: HTMLElement,
+  textarea: HTMLTextAreaElement,
+  position: number,
+  window: Window
+): { top: number; left: number; lineHeight: number } {
+  const textChild = mirror.children.item(0);
+  const markerChild = mirror.children.item(1);
+
+  if (
+    !(textChild instanceof HTMLElement) ||
+    !(markerChild instanceof HTMLElement)
+  ) {
+    throw new Error('Textarea mirror element children are missing.');
+  }
+
+  textChild.textContent = textarea.value.slice(0, position);
+
+  const top = markerChild.offsetTop;
+  const left = markerChild.offsetLeft;
+  const lineHeight = parseFloat(
+    window.getComputedStyle(mirror).getPropertyValue('line-height'),
+  );
+
+  return { top, left, lineHeight };
+}
+
 @Component({
   selector: 'kui-autocomplete-textarea',
-  imports: [FormsModule, HighlightMatchPipe, NgbDatepicker],
+  imports: [FormsModule, HighlightMatchPipe, NgbDatepicker, DatetimepickerComponent],
   templateUrl: './autocomplete-textarea.component.html',
   styleUrl: './autocomplete-textarea.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,7 +106,7 @@ export class AutocompleteTextareaComponent {
 
   showSuggestions = signal(false);
   activeSuggestionIndex = signal(0);
-  fixedDropdownPosition = signal<{ top: number; left: number }>({
+  dropdownPosition = signal<{ top: number; left: number }>({
     top: 0,
     left: 0,
   });
@@ -66,51 +119,19 @@ export class AutocompleteTextareaComponent {
     'datepicker',
     { read: ElementRef },
   );
+  private datetimepickerRef = viewChild<ElementRef<HTMLDivElement>>('datetimepicker');
   private dropdownRef = viewChild<ElementRef<HTMLDivElement>>('dropdown');
 
   private cursorPosition = signal(0);
-  private dropdownTargetPosition: Signal<number>;
-  private dropdownPosition: Signal<{ top: number; left: number }>;
 
   private textBeforeCursor = computed(() => this.text().slice(0, this.cursorPosition()));
   private textAfterCursor = computed(() => this.text().slice(this.cursorPosition()));
 
   constructor() {
-    this.dropdownTargetPosition = computed(
-      () => this.cursorPosition() - this.token().length,
-    );
-
-    this.dropdownPosition = computed(() =>
-      this.getDropdownPosition(
-        this.mirrorRef()?.nativeElement,
-        this.textareaRef()?.nativeElement,
-        this.dropdownTargetPosition(),
-      ),
-    );
-
-    effect(() => {
-      let fixedPosition = this.dropdownPosition();
-
-      setTimeout(() => {
-        const elem =
-          this.datepickerRef()?.nativeElement ||
-          this.dropdownRef()?.nativeElement;
-        const textareaLeft =
-          this.textareaRef()?.nativeElement.getBoundingClientRect().left;
-
-        if (elem && textareaLeft !== undefined) {
-          const width = elem.getBoundingClientRect().width;
-
-          const maxLeft =
-            this.document.documentElement.clientWidth - textareaLeft - width;
-          fixedPosition = {
-            ...fixedPosition,
-            left: Math.min(fixedPosition.left, maxLeft),
-          };
-        }
-
-        this.fixedDropdownPosition.set(fixedPosition);
-      });
+    afterRenderEffect(() => {
+      if (this.showSuggestions()) {
+        this.updateDropdownPosition();
+      }
     });
 
     effect(() => {
@@ -207,6 +228,10 @@ export class AutocompleteTextareaComponent {
     }
   }
 
+  applyDatetimeSuggestion(value: string, suffix?: string) {
+    this.applySuggestion({ value, suffix });
+  }
+
   applySuggestion(suggestion: AutocompleteSuggestion) {
     const textarea = this.textareaRef()?.nativeElement;
     if (!textarea) {
@@ -216,7 +241,7 @@ export class AutocompleteTextareaComponent {
     const tokenStart = this.cursorPosition() - this.token().length;
     const insert = suggestion.value + (suggestion.suffix || '');
     const newText = this.textBeforeCursor().slice(0, tokenStart) + insert + this.textAfterCursor();
-    const newCursor = this.cursorPosition() + insert.length;
+    const newCursor = tokenStart + insert.length;
 
     textarea.value = newText;
     textarea.focus();
@@ -230,7 +255,7 @@ export class AutocompleteTextareaComponent {
   onDatepickerMousedown(event: MouseEvent) {
     const target = event.target;
     const isInteractiveElem =
-      target instanceof Element && !!target.closest('select, button');
+      target instanceof Element && !!target.closest('select, button, input');
 
     if (!isInteractiveElem) {
       event.preventDefault();
@@ -269,54 +294,41 @@ export class AutocompleteTextareaComponent {
     this.activeSuggestionIndex.set(newIndex);
   }
 
-  private getDropdownPosition(
-    mirror: HTMLDivElement | undefined,
-    textarea: HTMLTextAreaElement | undefined,
-    position: number,
-  ) {
-    if (!mirror || !textarea) {
-      return { top: 0, left: 0 };
-    }
-
-    const coordinates = this.getCursorCoordinates(mirror, textarea, position);
-
-    return {
-      top: coordinates.top + coordinates.lineHeight - textarea.scrollTop,
-      left: coordinates.left - textarea.scrollLeft,
-    };
-  }
-
-  private getCursorCoordinates(
-    mirror: HTMLElement,
-    textarea: HTMLTextAreaElement,
-    position: number,
-  ): { top: number; left: number; lineHeight: number } {
-    const textChild = mirror.children.item(0);
-    const markerChild = mirror.children.item(1);
-
-    if (
-      !(textChild instanceof HTMLElement) ||
-      !(markerChild instanceof HTMLElement)
-    ) {
-      throw new Error('Textarea mirror element children are missing.');
-    }
-
-    textChild.textContent = textarea.value.slice(0, position);
-
-    const top = markerChild.offsetTop;
-    const left = markerChild.offsetLeft;
-    const lineHeight = parseFloat(
-      this.window.getComputedStyle(mirror).getPropertyValue('line-height'),
+  private updateDropdownPosition() {
+    let dropdownPosition = getDropdownPosition(
+      this.mirrorRef()?.nativeElement,
+      this.textareaRef()?.nativeElement,
+      this.cursorPosition() - this.token().length,
+      this.window,
     );
 
-    return { top, left, lineHeight };
+    const dropdownElem =
+      this.datepickerRef()?.nativeElement ||
+      this.datetimepickerRef()?.nativeElement ||
+      this.dropdownRef()?.nativeElement;
+    const textareaLeft =
+      this.textareaRef()?.nativeElement.getBoundingClientRect().left;
+
+    if (dropdownElem && textareaLeft !== undefined) {
+      const width = dropdownElem.getBoundingClientRect().width;
+
+      const maxLeft =
+        this.document.documentElement.clientWidth - textareaLeft - width;
+      dropdownPosition = {
+        ...dropdownPosition,
+        left: Math.min(dropdownPosition.left, maxLeft),
+      };
+    }
+
+    this.dropdownPosition.set(dropdownPosition);
   }
 
   private isInsideDatepicker(target: EventTarget | null): boolean {
-    const datepicker = this.datepickerRef()?.nativeElement;
+    const datepicker =
+      this.datepickerRef()?.nativeElement ||
+      this.datetimepickerRef()?.nativeElement;
     return (
       !!datepicker && target instanceof Node && datepicker.contains(target)
     );
   }
 }
-
