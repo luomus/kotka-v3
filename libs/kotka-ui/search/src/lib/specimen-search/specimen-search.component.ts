@@ -6,7 +6,7 @@ import {
   input,
   model,
   output,
-  signal,
+  signal, viewChild,
 } from '@angular/core';
 import { SearchField } from '@kotka/shared/models';
 import { SearchComponent } from '../search/search.component';
@@ -78,6 +78,8 @@ export class SpecimenSearchComponent {
 
   private userName = computed(() => (this.userService.formatUserName(this.userService.user()?.fullName)));
 
+  private searchComponent = viewChild.required(SearchComponent);
+
   onMyNewSpecimensClick() {
     const newQuery: SpecimenBuilderQuery = {
       groups: [
@@ -100,9 +102,13 @@ export class SpecimenSearchComponent {
       joinOperator: 'AND',
     };
 
-    this.searchQuery.set(builderQueryToQueryString(newQuery));
+    const newSearchQuery = builderQueryToQueryString(newQuery);
+
     this.idSearchText.set('');
-    this.onSearch(this.searchQuery());
+    this.searchQuery.set(newSearchQuery);
+    this.searchComponent().setSearchQuery(newSearchQuery);
+
+    this.onSearch(newSearchQuery);
   }
 
   onSearch(searchQuery: string) {

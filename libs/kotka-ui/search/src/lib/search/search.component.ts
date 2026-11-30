@@ -83,6 +83,10 @@ export class SearchComponent {
     });
   }
 
+  setSearchQuery(searchQuery: string) {
+    this.onSearchQueryChange(searchQuery);
+  }
+
   onToggleCollapse() {
     this.collapsed.update((collapsed) => !collapsed);
 
