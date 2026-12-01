@@ -12,11 +12,11 @@ import { identificationConfig } from './config/identification.config';
 @Injectable()
 export class IdentificationExtractorService extends BaseExtractorService {
   constructor (
-    private readonly autocompleteExtractorService: AutocompleteExtractorService,
+    protected readonly autocompleteExtractorService: AutocompleteExtractorService,
     private readonly taxonLinkingService: TaxonLinkingService,
     protected readonly valueMappingService: ExtractorFieldMappingService,
   ) {
-    super(valueMappingService, identificationConfig);
+    super(valueMappingService, autocompleteExtractorService, identificationConfig);
   }
 
   async addToBulk(document: ElasticBaseUnit & { identifications?: Identification[] }, bulk: BulkRequest): Promise<undefined | ElasticIdentification[]> {
@@ -35,7 +35,7 @@ export class IdentificationExtractorService extends BaseExtractorService {
     for (const identification of identifications) {
       const identificationRow = await this.createIdentificationRow(row, identification, bulk, !hasPreferred);
 
-      this.autocompleteExtractorService.addToBulk(identificationRow, bulk, this.config.autocompleteFields);
+      await this.extractAutocompleteSuggestions(identificationRow, bulk);
 
       if (!hasPreferred) {
         hasPreferred = !hasPreferred;

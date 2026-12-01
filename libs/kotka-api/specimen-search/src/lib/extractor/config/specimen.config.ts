@@ -1,34 +1,6 @@
 import { ExtractorConfig } from './base.config';
 
 export const specimenConfig: ExtractorConfig = {
-  open: [
-    'acquiredFromOrganization',
-    'collectionID',
-    'coordinateSource',
-    'coordinateSystem',
-    'creator',
-    'datasetID',
-    'earliestEpochOrLowestSeries',
-    'editor',
-    'fruitType',
-    'georeferenceSource',
-    'latestEpochOrHighestSeries',
-    'lifeStage',
-    'microbiologicalRiskGroup',
-    'owner',
-    'plantStatusCode',
-    'preservation',
-    'projectId',
-    'provenance',
-    'publicityRestrictions',
-    'recordBasis',
-    'recordParts',
-    'samplingMethod',
-    'seedMaturity',
-    'seedMorphology',
-    'sex',
-    'status',
-  ],
   mapOpenedIdsTo: {
     'owner': 'ownerID',
     'acquiredFromOrganization': 'acquiredFromOrganizationID'
@@ -60,51 +32,6 @@ export const specimenConfig: ExtractorConfig = {
   keyValueFields: {
     'relationship': ':'
   },
-  autocompleteFields: [
-    'acquiredFrom',
-    'administrativeProvince',
-    'age',
-    'biologicalProvince',
-    'boldDescription',
-    'chemistry',
-    'cladVerbatim',
-    'collection',
-    'coordinateNotes',
-    'coordinatesVerbatim',
-    'country',
-    'county',
-    'creator',
-    'dataset',
-    'dataSource',
-    'datatype',
-    'documentLocation',
-    'documentNotes',
-    'editNotes',
-    'editor',
-    'entered',
-    'exsiccatum',
-    'gatheringNotes',
-    'genbankDescription',
-    'habitatClassification',
-    'habitatDescription',
-    'higherGeography',
-    'labelsVerbatim',
-    'language',
-    'leg',
-    'legID',
-    'legVerbatim',
-    'locality',
-    'localityDescription',
-    'localityVerbatim',
-    'municipality',
-    'populationAbundance',
-    'preparations',
-    'primaryDataLocation',
-    'publication',
-    'sampleHistory',
-    'digitisers',//mapped from old transcribers
-    'unitNotes',
-  ],
   hardCodedFields: {
       documentURI: {
         label: 'Document URI',
@@ -131,7 +58,7 @@ export const specimenConfig: ExtractorConfig = {
         level: 'document',
       },
       id: {
-        label: 'Document ID',
+        label: 'ID',
         level: 'document',
       },
       gatheringCount: {
@@ -145,6 +72,7 @@ export const specimenConfig: ExtractorConfig = {
       documentNotes: {
         label: 'Document notes',
         level: 'document',
+        hasAutocomplete: true,
       },
       collectionTree: {
         label: 'Collection tree',
@@ -156,19 +84,23 @@ export const specimenConfig: ExtractorConfig = {
       },
       boldID: {
         label: 'BOLD ID',
-        level: 'document'
+        level: 'document',
+        hasAutocomplete: true
       },
       boldDescription: {
         label: 'BOLD description',
         level: 'document',
+        hasAutocomplete: true
       },
       genbankID: {
         label: 'GenBank ID',
         level: 'document',
+        hasAutocomplete: true
       },
       genbankDescription: {
         label: 'GenBank description',
         level: 'document',
+        hasAutocomplete: true
       },
       hasPicture: {
         label: 'Has picture',
@@ -177,6 +109,11 @@ export const specimenConfig: ExtractorConfig = {
       pictureCount: {
         label: 'Picture count',
         level: 'document',
+      },
+      collection: {
+        label: 'Collection',
+        level: 'document',
+        hasAutocomplete: true
       },
       datasetID: {
         label: 'Tag IDs',
@@ -197,6 +134,7 @@ export const specimenConfig: ExtractorConfig = {
       gatheringNotes: {
         label: 'Gathering notes',
         level: 'gathering',
+        hasAutocomplete: true
       },
       wgs84Location: {
         label: 'WGS84 location',
@@ -213,6 +151,7 @@ export const specimenConfig: ExtractorConfig = {
       unitNotes: {
         label: 'Unit notes',
         level: 'unit',
+        hasAutocomplete: true
       },
       identificationCount: {
         label: 'Identification count',

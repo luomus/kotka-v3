@@ -59,14 +59,15 @@ export class AutocompleteExtractorService implements ExtractorInterface {
     };
   }
 
-  async addToBulk(esRow: { [key: string]: any }, bulk: BulkRequest, fields: string[] = []) {
+  async addToBulk(esRow: { [key: string]: any }, bulk: BulkRequest, fields?: string[]) {
     if (!esRow) {
       return undefined;
     }
 
+    const extractedFields = fields ?? Object.keys(esRow);
     const suggestions: ({ [key: string]: { [key: string]: { field: string, output: string, auto: string[] }}}) = {};
 
-    fields.forEach((field) => {
+    extractedFields.forEach((field) => {
       if (esRow[field as any]) {
         this.getInputSuggestion(esRow[field as any], field, suggestions);
       }
@@ -99,8 +100,12 @@ export class AutocompleteExtractorService implements ExtractorInterface {
       });
     }
 
-    if (typeof value !== 'string' || value.length > this.MAX_STRING_LENGTH) {
+    if (typeof value !== 'string') {
       return;
+    }
+
+    if (value.length > this.MAX_STRING_LENGTH) {
+      value = value.substring(0, this.MAX_STRING_LENGTH);
     }
 
     const suggestion: string[] = [];

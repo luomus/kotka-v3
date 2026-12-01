@@ -10,10 +10,10 @@ import { ExtractorFieldMappingService } from '../mapper/extractor-field-mapping.
 @Injectable()
 export class TypeExtractorService extends BaseExtractorService {
   constructor(
-    private readonly autocompleteExtractorService: AutocompleteExtractorService,
+    protected readonly autocompleteExtractorService: AutocompleteExtractorService,
     protected readonly valueMappingService: ExtractorFieldMappingService,
   ) {
-    super(valueMappingService, typeSpecimenConfig);
+    super(valueMappingService, autocompleteExtractorService, typeSpecimenConfig);
   }
 
   async addToBulk(document: ElasticBaseUnit & { typeSpecimens?: TypeSpecimen[] }, bulk: BulkRequest): Promise<undefined | ElasticType[]> {
@@ -30,7 +30,7 @@ export class TypeExtractorService extends BaseExtractorService {
 
       const typeRow: ElasticTypeRow = { ...row, ...type };
 
-      this.autocompleteExtractorService.addToBulk(typeRow, bulk, this.config.autocompleteFields);
+      await this.extractAutocompleteSuggestions(typeRow, bulk);
 
       typeRows.push(type);
     }

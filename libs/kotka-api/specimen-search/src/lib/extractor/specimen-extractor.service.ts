@@ -29,11 +29,11 @@ export class SpecimenExtractorService extends BaseExtractorService {
     private readonly mediaApiService: MediaApiService,
     private readonly typeSpecimenExtractor: TypeExtractorService,
     private readonly sampleExtractor: SampleExtractorService,
-    private readonly autocompleteExtractorService: AutocompleteExtractorService,
+    protected readonly autocompleteExtractorService: AutocompleteExtractorService,
     protected readonly valueMappingService: ExtractorFieldMappingService,
 
   ) {
-    super(valueMappingService, specimenConfig);
+    super(valueMappingService, autocompleteExtractorService, specimenConfig);
   }
 
   async addToBulk(document: ElasticDocument, bulk: BulkRequest): Promise<undefined | ElasticBaseUnit[]> {
@@ -89,17 +89,18 @@ export class SpecimenExtractorService extends BaseExtractorService {
             unit.sampleExists = !!unit.samples?.length;
 
             const unitRow: ElasticBaseUnit = await this.createSpecimenRow(bulk, id, document, gathering, unit);
-            const baseUnitRow = { ...unitRow };
 
-            await this.autocompleteExtractorService.addToBulk(unitRow, bulk, this.config.autocompleteFields);
+            await this.extractAutocompleteSuggestions(unitRow, bulk);
 
             if (identifications?.length) {
-              const identificationsRows = await this.identificationExtractor.addToBulk({ ...baseUnitRow, identifications }, bulk);
+              const identificationsRows = await this.identificationExtractor.addToBulk({ ...unitRow, identifications }, bulk);
 
               if (identificationsRows?.length) {
                 this.mergeToUnitRow(unitRow, identificationsRows[0]);
               }
             }
+
+            const baseUnitRow = { ...unitRow };
 
             if (typeSpecimens?.length) {
               const typeRows = await this.typeSpecimenExtractor.addToBulk({...baseUnitRow, typeSpecimens}, bulk);

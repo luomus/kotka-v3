@@ -2,23 +2,6 @@ import { ExtractorConfig } from './base.config';
 
 export const sampleConfig: ExtractorConfig = {
   type: 'sample',
-  open:  [
-    'collectionID',
-    'creator',
-    'datasetID',
-    'editor',
-    'elutionMedium',
-    'material',
-    'microbiologicalRiskGroup',
-    'owner',
-    'preservation',
-    'quality',
-    'qualityCheckMethod',
-    'status',
-    'preparationProcess',
-    'preparationMaterials',
-    'preparationType',
-  ],
   mapOpenedIdsTo: {},
   mapOpenedValuesTo: {
     'datasetID': 'dataset',
@@ -32,10 +15,6 @@ export const sampleConfig: ExtractorConfig = {
     'sampleHistory',
   ],
   keyValueFields: {},
-  autocompleteFields: [
-    'sampleDataset',
-    'sampleCollection',
-  ],
   elasticMapping: {
     properties: {
       'sampleMeasurement': {
@@ -91,6 +70,12 @@ export const sampleConfig: ExtractorConfig = {
     sampleNotes: {
       label: 'Sample notes',
       level: 'sample',
+      hasAutocomplete: true
+    },
+    sampleCollection: {
+      label: 'Sample collection',
+      level: 'sample',
+      hasAutocomplete: true
     },
     sampleCollectionID: {
       label: 'Sample collection ID',
