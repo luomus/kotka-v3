@@ -97,6 +97,7 @@ export class AutocompleteTextareaComponent {
 
   text = model<string>('');
 
+  ariaLabel = input<string>();
   suggestions = input<AutocompleteSuggestions>([]);
   token = input<string>('');
   loading = input<boolean>(false);

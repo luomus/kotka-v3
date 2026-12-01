@@ -9,6 +9,7 @@ export * from './lib/image-gallery/image-viewer-modal/image-viewer-modal.compone
 export * from './lib/main-content/main-content.component';
 export * from './lib/main-content/main-content-header.directive';
 export * from './lib/spinner/spinner.component';
+export * from './lib/mobile-overlay/mobile-overlay.component';
 export * from './lib/modal/modal.component';
 export * from './lib/modal/modal-header.directive';
 export * from './lib/modal/modal-footer.directive';

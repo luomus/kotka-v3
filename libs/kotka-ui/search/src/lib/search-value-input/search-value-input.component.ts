@@ -42,6 +42,7 @@ export class SearchValueInputComponent {
   field = input<NormalSearchField | MultiSearchField>();
   value = model<string>('');
   placeholder = input('Value');
+  ariaLabel = input('Search value');
 
   inputType = computed<ValueInputType>(() => {
     const field = this.field();

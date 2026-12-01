@@ -6,6 +6,7 @@
     spellcheck="false"
     autocomplete="off"
     aria-autocomplete="list"
+    [attr.aria-label]="ariaLabel()"
     [(ngModel)]="text"
     (ngModelChange)="updateSuggestions()"
     (focus)="updateSuggestions()"

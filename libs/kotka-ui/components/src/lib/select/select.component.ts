@@ -49,6 +49,7 @@ const isMessage = (option: SelectOption): option is SelectMessage =>
       [class.has-clear]="hasClear"
       [class.has-spinner]="hasSpinner"
       [placeholder]="inputPlaceholder()"
+      [attr.aria-label]="ariaLabel()"
       [ngModel]="inputText()"
       [disabled]="loading()"
       [ngbTypeahead]="search"
@@ -61,6 +62,7 @@ const isMessage = (option: SelectOption): option is SelectMessage =>
       (mousedown)="onMouseDown()"
       (blur)="onBlur()"
       (keydown.backspace)="onBackspace()"
+      (keydown.escape)="onEscape($event)"
     />
     <ng-template #optionTemplate let-option="result">
       @let term = searchText() || this.selected()?.value || '';
@@ -104,6 +106,7 @@ export class SelectComponent extends AutocompleteBaseComponent {
   private typeahead = viewChild.required(NgbTypeahead);
 
   inputClassName = input('form-control');
+  ariaLabel = input<string>();
   typeToSearchText = input('Type to search...');
   notFoundText = input('No results found');
 
@@ -173,6 +176,13 @@ export class SelectComponent extends AutocompleteBaseComponent {
   onBackspace() {
     if (this.searchText() === '' && this.selected()) {
       this.clearAll();
+    }
+  }
+
+  onEscape(event: Event) {
+    if (this.focused() && this.typeahead().isPopupOpen()) {
+      event.preventDefault();
+      this.typeahead().dismissPopup();
     }
   }
 

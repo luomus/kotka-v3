@@ -31,6 +31,7 @@ import { DatetimepickerComponent } from './datetimepicker.component';
         [class.is-invalid]="isInvalid()"
         class="form-control"
         [placeholder]="placeholderText()"
+        [attr.aria-label]="ariaLabel()"
         [ngModel]="displayValue()"
         (ngModelChange)="onInputChange($event)"
         (blur)="onInputCommit()"
@@ -76,6 +77,7 @@ import { DatetimepickerComponent } from './datetimepicker.component';
 export class DatepickerComponent {
   value = model<string>('');
   placeholder = input<string>();
+  ariaLabel = input<string>();
   includeTime = input<boolean>(false);
 
   displayValue = signal('');

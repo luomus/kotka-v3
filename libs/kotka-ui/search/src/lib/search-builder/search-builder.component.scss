@@ -6,16 +6,20 @@
   padding-left: map.get($spacers, 3);
   margin-bottom: map.get($spacers, 3);
 
-  .row {
-    margin-top: 0;
-
-    .col {
+  @include media-breakpoint-up(md) {
+    .row {
       margin-top: 0;
+
+      .col {
+        margin-top: 0;
+      }
     }
   }
 }
 
-.search-group-criteria {
-  display: grid;
-  grid-template-columns: auto auto auto auto;
+@include media-breakpoint-down(md) {
+  .search-criteria {
+    border-bottom: $border-width solid $border-color;
+    padding-bottom: map.get($spacers, 2);
+  }
 }

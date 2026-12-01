@@ -1,3 +1,4 @@
+@use "sass:map";
 @import "styles/bootstrap";
 
 :host {
@@ -7,10 +8,30 @@
 
 .grid {
   flex: 1 1 0;
-  min-height: min(var(--kotka-datatable-min-height, 300px), calc(100vh - 2 * var(--kotka-page-bottom-padding)));
+  min-height: min(var(--kotka-datatable-min-height, 300px), calc(100dvh - $spacer - var(--kotka-page-bottom-padding)));
   width: 100%;
 }
 
-button + button {
-  margin-left: 0.25rem;
+.datatable-buttons{
+  display: flex;
+  flex-wrap: wrap;
+  gap: map.get($spacers, 1);
+}
+
+@include media-breakpoint-down(md) {
+  .datatable-toolbar {
+    row-gap: map.get($spacers, 2);
+
+    kui-total-count {
+      width: 100%;
+    }
+
+    .datatable-buttons {
+      width: 100%;
+
+      button {
+        flex: 1 1 auto;
+      }
+    }
+  }
 }

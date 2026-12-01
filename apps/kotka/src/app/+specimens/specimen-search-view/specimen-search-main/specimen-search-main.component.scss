@@ -21,11 +21,6 @@
   padding-bottom: var(--kotka-page-bottom-padding);
 }
 
-.specimen-search {
-  display: block;
-  margin-bottom: $spacer;
-}
-
 .specimen-sidebar {
   display: flex;
   flex-direction: column;
@@ -49,5 +44,9 @@
     position: static;
     height: auto !important;
     overflow: visible;
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
   }
 }

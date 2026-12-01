@@ -24,8 +24,8 @@
     <div class="search-group" [class.bordered]="query.groups.length > 1">
       <div class="container ms-0 ps-0">
         @for (criteria of group.criteria; track $index; let critIdx = $index; let last = $last) {
-          <div class="row g-2 mb-2">
-            <div class="col">
+          <div class="row g-2 mb-2 search-criteria">
+            <div class="col col-12 col-md">
               <kui-field-select
                 placeholder="Any field"
                 [fields]="fields()"
@@ -36,9 +36,10 @@
               ></kui-field-select>
             </div>
 
-            <div class="col">
+            <div class="col col-12 col-md">
               <select
                 class="form-select"
+                aria-label="Search operator"
                 [ngModel]="criteria.operator"
                 (ngModelChange)="setOperator(groupIdx, critIdx, $event)"
                 (keydown.enter)="enterSubmit.emit()"
@@ -49,11 +50,12 @@
               </select>
             </div>
 
-            <div class="col">
+            <div class="col col-12 col-md">
               <div class="row g-2">
-                <div class="col">
+                <div class="col col-12 col-md">
                   @if (criteria | criteriaCanHaveValue) {
                     <kui-search-value-input
+                      ariaLabel="Search value"
                       [field]="fieldMap()[criteria.field] || multiFieldMap()[criteria.field]"
                       [value]="criteria.value"
                       (valueChange)="setValue(groupIdx, critIdx, $event)"
@@ -62,11 +64,12 @@
                   }
                 </div>
                 @if (criteria | criteriaCanHaveValue:true) {
-                  <div class="col col-auto align-self-center">
+                  <div class="col col-12 col-md-auto align-self-center">
                     TO
                   </div>
-                  <div class="col">
+                  <div class="col col-12 col-md">
                     <kui-search-value-input
+                      ariaLabel="Second search value"
                       [field]="fieldMap()[criteria.field] || multiFieldMap()[criteria.field]"
                       [value]="criteria.value2 || ''"
                       (valueChange)="setValue(groupIdx, critIdx, $event, true)"
@@ -82,7 +85,7 @@
                 type="button"
                 class="btn btn-danger btn-sm"
                 (click)="group.criteria.length > 1 ? removeCriteria(groupIdx, critIdx) : removeGroup(groupIdx)"
-                aria-label="Close"
+                [attr.aria-label]="group.criteria.length > 1 ? 'Remove criterion' : 'Remove group'"
               >
                 <i class="fa fa-xmark"></i>
               </button>
@@ -125,4 +128,3 @@
     <button class="btn btn-sm btn-outline-secondary" (click)="addGroup()">+ Add group</button>
   }
 }
-

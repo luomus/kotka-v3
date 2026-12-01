@@ -1,4 +1,20 @@
+@import "styles/bootstrap";
+
 #columnSettingsGrid {
   border-radius: var(--ag-wrapper-border-radius);
   border: var(--ag-borders) var(--ag-border-color);
+}
+
+.reset-settings-btn {
+  margin-right: auto;
+}
+
+@include media-breakpoint-down(md) {
+  .btn {
+    flex: 1 1 auto;
+  }
+
+  .reset-settings-btn {
+    margin-right: $spacer;
+  }
 }
