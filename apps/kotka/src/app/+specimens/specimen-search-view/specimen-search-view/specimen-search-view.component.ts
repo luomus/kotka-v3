@@ -60,7 +60,7 @@ const DEFAULT_SELECTED_FIELDS: Record<IndexType, SearchResultKey[]> = {
   unit: ['documentURI', 'locality', 'taxon'],
   identification: ['documentURI', 'locality', 'taxon'],
   typeSpecimen: ['documentURI', 'locality', 'taxon'],
-  sample: ['documentURI', 'id', 'recordParts', 'taxon'],
+  sample: ['documentURI', 'sampleDocumentURI', 'recordParts', 'taxon'],
 };
 
 const DEFAULT_AGGREGATE_FIELDS: string[] = [
