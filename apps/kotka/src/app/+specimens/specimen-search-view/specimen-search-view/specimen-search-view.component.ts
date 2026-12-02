@@ -227,7 +227,11 @@ export class SpecimenSearchViewComponent {
 
   onIndexChange() {
     this.aggregateSettings.set(undefined);
+    this.filters.set({ fieldValues: [] });
+    this.idSearchValue.set({ text: '', query: parseIdQuery('') });
+    this.textSearchQuery.set('');
     this.columnSettings.set(undefined);
+    this.sortModel.set([]);
   }
 
   private initState() {
