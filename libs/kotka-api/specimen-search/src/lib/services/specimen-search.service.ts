@@ -213,6 +213,7 @@ export class SpecimenSearchService {
 
         return field;
       }).map(field => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { enums, openRange, ...prunedField } = field;
 
         return prunedField;

@@ -303,12 +303,12 @@ export class ExtractorFieldMappingService {
       const { hardCodedFields } = levelConfigs[index.replace('specimen_', '')];
 
       Object.keys(hardCodedFields).forEach((key) => {
-        schemaEnums[KEY_FORM_ROOT][key] = hardCodedFields[key]
+        schemaEnums[KEY_FORM_ROOT][key] = hardCodedFields[key];
       });
     });
   }
 
-  mapFieldProps(schemaEnums: FieldMapping, path: string, key: string, schema: JSONSchema4, form: JSONSchema4 | undefined, config, schemaField: boolean = true) {
+  mapFieldProps(schemaEnums: FieldMapping, path: string, key: string, schema: JSONSchema4, form: JSONSchema4 | undefined, config, schemaField = true) {
     const level = path.split('.').slice(-1)[0];
 
     const { remove, mapOpenedIdsTo, mapOpenedValuesTo } = levelConfigs[level] || {};
@@ -479,7 +479,7 @@ export class ExtractorFieldMappingService {
       case undefined:
       case 'MY.measurementClass':
       case 'MY.document':
-        return value
+        return value;
       case 'MA.person':
         return await this.getUserLabel(value);
       case 'MOS.organization':
