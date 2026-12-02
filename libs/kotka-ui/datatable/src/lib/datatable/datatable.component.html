@@ -30,6 +30,15 @@
     }
   </div>
 </div>
+
+@if (dataLoadError()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
+    <span>Failed to load data.</span>
+    <button class="btn btn-outline-danger" type="button" (click)="retryDataLoad()">
+      Retry
+    </button>
+  </div>
+}
 <ag-grid-angular
   class="ag-theme-alpine grid"
   [modules]="modules"

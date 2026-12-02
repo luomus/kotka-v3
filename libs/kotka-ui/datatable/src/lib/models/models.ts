@@ -2,6 +2,7 @@ import {
   ColDef as AgGridColDef,
   DateFilterModel,
   ICombinedSimpleModel,
+  IDatasource,
   IGetRowsParams,
   TextFilterModel,
 } from '@ag-grid-community/core';
@@ -50,8 +51,7 @@ export interface GetRowsParams extends IGetRowsParams {
   sortModel: SortModel[];
 }
 
-export interface DatatableSource {
-  rowCount?: number;
+export interface DatatableSource extends IDatasource {
   getRows: (params: GetRowsParams) => void;
 }
 
