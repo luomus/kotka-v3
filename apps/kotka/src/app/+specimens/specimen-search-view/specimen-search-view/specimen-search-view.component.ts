@@ -60,7 +60,7 @@ const DEFAULT_SELECTED_FIELDS: Record<IndexType, SearchResultKey[]> = {
   unit: ['documentURI', 'locality', 'taxon'],
   identification: ['documentURI', 'locality', 'taxon'],
   typeSpecimen: ['documentURI', 'locality', 'taxon'],
-  sample: ['documentURI', 'id', 'recordParts', 'taxon'],
+  sample: ['documentURI', 'sampleDocumentURI', 'recordParts', 'taxon'],
 };
 
 const DEFAULT_AGGREGATE_FIELDS: string[] = [
@@ -227,7 +227,11 @@ export class SpecimenSearchViewComponent {
 
   onIndexChange() {
     this.aggregateSettings.set(undefined);
+    this.filters.set({ fieldValues: [] });
+    this.idSearchValue.set({ text: '', query: parseIdQuery('') });
+    this.textSearchQuery.set('');
     this.columnSettings.set(undefined);
+    this.sortModel.set([]);
   }
 
   private initState() {

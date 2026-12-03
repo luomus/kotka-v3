@@ -100,6 +100,7 @@ export class FieldDataService {
         }),
         lockPosition: 'left',
       },
+      sampleDocumentURI: getUriColumnOptions({ showEditLink: false }),
       dateCreated: getDateColumnOptions(true, true),
       dateEdited: getDateColumnOptions(true, true),
     };

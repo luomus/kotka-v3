@@ -10,10 +10,10 @@ import { ExtractorFieldMappingService } from '../mapper/extractor-field-mapping.
 @Injectable()
 export class SampleExtractorService extends BaseExtractorService {
   constructor(
-    private readonly autocompleteExtractorService: AutocompleteExtractorService,
+    protected readonly autocompleteExtractorService: AutocompleteExtractorService,
     protected readonly valueMappingService: ExtractorFieldMappingService
   ) {
-    super(valueMappingService, sampleConfig);
+    super(valueMappingService, autocompleteExtractorService, sampleConfig);
   }
 
   getIndex() {
@@ -32,7 +32,7 @@ export class SampleExtractorService extends BaseExtractorService {
     for (const sample of samples) {
       const sampleRow = await this.createSampleRow(row, sample, bulk);
 
-      await this.autocompleteExtractorService.addToBulk(sampleRow, bulk, this.config.autocompleteFields);
+      await this.extractAutocompleteSuggestions(sampleRow, bulk);
 
       sampleRows.push(sampleRow);
     }
@@ -60,9 +60,9 @@ export class SampleExtractorService extends BaseExtractorService {
 
     row = {...row, ...this.flattenObjectArray<Preparation>(preparations || [])} as NonPrefixedElasticSample;
 
-    await this.extract<NonPrefixedElasticSample>(row);
-
     const prefixedRow = this.prefixFields(row);
+
+    await this.extract<ElasticSample>(prefixedRow);
 
     bulk.body.push({ ...parent, ...prefixedRow });
 
@@ -76,7 +76,7 @@ export class SampleExtractorService extends BaseExtractorService {
       let newKey;
 
       if (key === 'id') newKey = 'id';
-      else newKey = (key.startsWith('sample') ? key : `sample${key.charAt(0).toUpperCase()}${key.slice(1)}`) as keyof ElasticSample;
+      else newKey = ((key.startsWith('sample') || this.config.remove.includes(key)) ? key : `sample${key.charAt(0).toUpperCase()}${key.slice(1)}`) as keyof ElasticSample;
 
       (newRow[newKey] as any) = row[key as keyof Omit<Sample, 'preparations'>];
     }

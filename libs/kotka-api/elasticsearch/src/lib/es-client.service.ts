@@ -98,9 +98,25 @@ export class EsClientService {
       if (!base._source.includes) {
         base._source.includes = [];
       }
+
       base._source.includes.push(...query.fields.split(','));
-    } else if (base._source === undefined) {
-      base._source = true;
+
+      if (!base._source.excludes) {
+        base._source.excludes = [];
+      }
+
+      base._source.excludes.push('ingest_timestamp');
+
+    } else if (base._source !== false) {
+      if (!base._source) {
+        base._source = {};
+      }
+
+      if (!base._source.excludes) {
+        base._source.excludes = [];
+      }
+
+      base._source.excludes.push('ingest_timestamp');
     }
 
     return base;
@@ -350,7 +366,12 @@ export class EsClientService {
         const field = mapping.properties![key];
 
         if (field.type && field.type !== 'object') {
-          path.push({ field: parent ? `${parent}.${key}` : key, type: field.type, hasRaw: !!field.fields?.raw });
+          path.push({
+            field: parent ? `${parent}.${key}` : key,
+            type: field.type,
+            hasRaw: !!field.fields?.raw,
+            hasTime: field.type === 'date' && field.format?.includes('HH:mm:ss')
+          });
         } else {
           this.traverseMapping(field as MappingTypeMapping, path, parent ? `${parent}.${key}` : key);
         }

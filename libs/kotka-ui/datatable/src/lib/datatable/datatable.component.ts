@@ -16,6 +16,7 @@ import {
   DragStoppedEvent,
   GridApi,
   GridOptions,
+  IDatasource,
   Module,
   ModuleRegistry
 } from '@ag-grid-community/core';
@@ -102,6 +103,7 @@ export class DatatableComponent implements OnDestroy {
 
   totalCount = signal<number | undefined>(undefined);
   exportLoading = signal(false);
+  dataLoadError = signal(false);
 
   gridOptions: GridOptions = {
     rowGroupPanelShow: 'always',
@@ -125,12 +127,11 @@ export class DatatableComponent implements OnDestroy {
   private lockedColIds: Signal<string[] | undefined>;
   private rowHeight: Signal<number | undefined>;
 
-  private gridDataSource: Signal<DatatableSource | undefined>;
+  private gridDataSource: Signal<IDatasource | undefined>;
   private dataLoading = signal(false);
 
   private gridApi = signal<GridApi | undefined>(undefined);
   private modalRef?: NgbModalRef;
-  private isDestroyed = false;
   private unsubscribe$ = new Subject<void>();
 
   constructor() {
@@ -175,17 +176,17 @@ export class DatatableComponent implements OnDestroy {
         }, 0) || undefined,
     );
 
-    this.gridDataSource = computed(() =>
-      this.hasColDefs() && this.datasource()
-        ? { ...this.datasource(), getRows: this.getRows.bind(this) }
-        : undefined,
-    );
+    this.gridDataSource = computed(() => {
+      const datasource = this.datasource();
+      return this.hasColDefs() && datasource
+        ? this.createGridDataSource(datasource)
+        : undefined;
+    });
 
     this.initEffects();
   }
 
   ngOnDestroy() {
-    this.isDestroyed = true;
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
     this.modalRef?.close();
@@ -295,6 +296,11 @@ export class DatatableComponent implements OnDestroy {
       });
   }
 
+  retryDataLoad() {
+    this.dataLoadError.set(false);
+    this.gridApi()?.refreshInfiniteCache();
+  }
+
   private initEffects() {
     effect(() => {
       this.cleanSettings();
@@ -399,36 +405,63 @@ export class DatatableComponent implements OnDestroy {
     });
   }
 
-  private getRows(params: GetRowsParams) {
-    if (this.isDestroyed) {
-      return;
-    }
+  private createGridDataSource(datasource: DatatableSource): IDatasource {
+    let destroyed = false;
+    let onDestroy: (() => void) | undefined;
+    const isCurrent = () => !destroyed && datasource === this.datasource();
 
-    this.beforeFetchRows();
+    return {
+      ...datasource,
+      getRows: (params: GetRowsParams) => {
+        if (!isCurrent()) {
+          params.failCallback();
+          return;
+        }
 
-    const successCallback = (results: unknown[], totalItems: number) => {
-      if (this.isDestroyed) {
-        return;
-      }
+        onDestroy = params.failCallback;
+        this.totalCount.set(undefined);
+        this.dataLoading.set(true);
+        this.dataLoadError.set(false);
 
-      this.afterFetchRows(results, totalItems);
+        datasource.getRows({
+          ...params,
+          successCallback: (results: unknown[], totalItems: number) => {
+            if (!isCurrent()) {
+              return;
+            }
+            onDestroy = undefined;
 
-      params.successCallback(results, totalItems);
+            this.loadCellRendererDataToCache(results);
+            this.totalCount.set(totalItems);
+            this.dataLoading.set(false);
+            params.successCallback(results, totalItems);
+          },
+          failCallback: () => {
+            if (!isCurrent()) {
+              return;
+            }
+            onDestroy = undefined;
+
+            this.dataLoading.set(false);
+            this.dataLoadError.set(true);
+            params.failCallback();
+          }
+        });
+      },
+      destroy: () => {
+        if (destroyed) {
+          return;
+        }
+
+        destroyed = true;
+        onDestroy?.();
+        datasource.destroy?.();
+
+        this.totalCount.set(undefined);
+        this.dataLoading.set(false);
+        this.dataLoadError.set(false);
+      },
     };
-
-    this.datasource()?.getRows({ ...params, successCallback });
-  }
-
-  private beforeFetchRows() {
-    this.totalCount.set(undefined);
-    this.dataLoading.set(true);
-  }
-
-  private afterFetchRows(results: unknown[], totalItems: number) {
-    this.loadCellRendererDataToCache(results);
-
-    this.totalCount.set(totalItems);
-    this.dataLoading.set(false);
   }
 
   private loadCellRendererDataToCache(rowData: unknown[]) {

@@ -1,6 +1,7 @@
 import { MappingTypeMapping, IndicesIndexSettingsKeys } from '@elastic/elasticsearch/lib/api/types';
 import { REPLICAS, SHARDS } from '@kotka/api/elasticsearch';
 import { merge } from 'lodash';
+import { FieldProps } from '../base-extractor.service';
 
 export const FORMAT_DATETIME = 'yyyy-MM-dd HH:mm:ss';
 export const INDEX_PREFIX = 'specimen';
@@ -8,31 +9,26 @@ export const DEFAULT_INDEX = 'unit';
 
 export type ExtractorConfig = {
   type?: string;
-  open?: string[];
   mapOpenedIdsTo?: { [key: string]: string };
   mapOpenedValuesTo?: { [key: string]: string };
   remove?: string[];
   removeNewLine?: string[];
   keyValueFields?: { [k: string]: string };
-  autocompleteFields?: string[];
   elasticMapping?: MappingTypeMapping;
   elasticSettings?: IndicesIndexSettingsKeys;
-  hardCodedFields?: Record<string, {[key in 'label' | 'level']?: string}>;
+  hardCodedFields?: Record<string, FieldProps>;
 };
 
 export const baseConfig = {
-  open:  [],
   mapOpenedIdsTo: {},
   mapOpenedValuesTo: {},
   remove: [
-    'notes',
     '@type',
     '@context',
     'isPartOf'
   ],
   removeNewLine: [],
   keyValueFields: {},
-  autocompleteFields: [],
   elasticMapping:  {
     'dynamic_templates': [
       {
@@ -73,10 +69,10 @@ export const baseConfig = {
       'branchID': {
         'type': 'keyword'
       },
-      */
       'accessionLocationID': {
         'type': 'keyword'
       },
+      */
       'sampleExists': {
         'type': 'boolean'
       },
@@ -150,9 +146,6 @@ export const baseConfig = {
       'objectID': {
         'type': 'long'
       },
-      'specimenCount': {
-        'type': 'integer'
-      },
       'typeCount': {
         'type': 'integer'
       },
@@ -204,13 +197,11 @@ export const mergeConfig = (parent: ExtractorConfig): ExtractorConfig => {
 
   return {
     type: parent.type ?? DEFAULT_INDEX,
-    open: parent.open ?? baseConfig.open,
     mapOpenedIdsTo: parent.mapOpenedIdsTo ?? baseConfig.mapOpenedIdsTo,
     mapOpenedValuesTo: parent.mapOpenedValuesTo ?? baseConfig.mapOpenedValuesTo,
     remove: [ ...(parent.remove ?? []), ...baseConfig.remove ],
     removeNewLine: parent.removeNewLine ?? baseConfig.removeNewLine,
     keyValueFields: parent.keyValueFields ?? baseConfig.keyValueFields,
-    autocompleteFields: parent.autocompleteFields ?? baseConfig.autocompleteFields,
     elasticMapping: mergedMapping as MappingTypeMapping,
     elasticSettings: mergedSettings as IndicesIndexSettingsKeys,
   };

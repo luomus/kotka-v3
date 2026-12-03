@@ -183,6 +183,7 @@ export class SpecimenSearchService {
           return {
             ...field,
             ...fields[parent],
+            hasAutocomplete: false,
             label,
           };
         }
@@ -197,6 +198,7 @@ export class SpecimenSearchService {
             return {
             ...field,
             ...fields[parent],
+            hasAutocomplete: false,
             label,
           };
         }
@@ -210,7 +212,12 @@ export class SpecimenSearchService {
         }
 
         return field;
-      });
+      }).map(field => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { enums, openRange, ...prunedField } = field;
+
+        return prunedField;
+      }).filter(field => field.field !== 'ingest_timestamp');
     });
   }
 

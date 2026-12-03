@@ -2,7 +2,7 @@
 import { Inject } from '@nestjs/common';
 import { CacheService } from './cache.service';
 
-export function Cached(cacheKey: string, ttl: number = 10 * 60 * 1000) {
+export function Cached(cacheKey: string, ttl: number | string = '10m') {
   const injectCacheService = Inject(CacheService);
 
   return (target: any, propertyKey: string, descriptor: PropertyDescriptor) => {

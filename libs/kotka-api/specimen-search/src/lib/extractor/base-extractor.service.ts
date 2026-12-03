@@ -1,13 +1,22 @@
 import { getPrefixAndId, getUri } from '@kotka/shared/utils';
 import { ElasticBaseUnit, ElasticRowBases, EsMeasurement, MeasurementsStrings, NonPrefixedElasticSample, ElasticIndex, ArrayedObjects } from '@kotka/shared/models';
 import { BulkRequest, IndicesIndexSettingsKeys } from '@elastic/elasticsearch/lib/api/types';
-import { ExtractorInterface } from '@kotka/api/elasticsearch';
+import { AutocompleteExtractorService, ExtractorInterface } from '@kotka/api/elasticsearch';
 import { ExtractorFieldMappingService } from '../mapper/extractor-field-mapping.service';
 import { ExtractorConfig, INDEX_PREFIX, mergeConfig } from './config/base.config';
+
+export interface FieldProps {
+  label: string;
+  level: string;
+  hasAutocomplete?: boolean;
+  openRange?: string;
+  enums?: { [key: string]: string };
+}
 
 export class BaseExtractorService implements ExtractorInterface {
   constructor(
     protected readonly valueMappingService: ExtractorFieldMappingService,
+    protected readonly autocompleteExtractorService: AutocompleteExtractorService,
     parentConfig: ExtractorConfig,
   ) {
     this.config = mergeConfig(parentConfig);
@@ -62,6 +71,12 @@ export class BaseExtractorService implements ExtractorInterface {
       this.extractMeasurementsAsString(row as ElasticBaseUnit | NonPrefixedElasticSample);
     }
     this.removeNewLineFromFields<T>(row);
+  }
+
+  async extractAutocompleteSuggestions<T>(row: T, bulk: Record<string, any>) {
+    const autocompleteFields: string[] = await this.valueMappingService.getAutocompleteFields();
+
+    await this.autocompleteExtractorService.addToBulk(row, bulk, autocompleteFields);
   }
 
   extractMeasurementsAsString(row: ElasticBaseUnit | NonPrefixedElasticSample) {
@@ -129,34 +144,34 @@ export class BaseExtractorService implements ExtractorInterface {
   }
 
   async openValues<T>(row: T) {
-    for (const key of this.config.open) {
-      if (row[key as keyof T]) {
-        const value = row[key as keyof T];
+    for (const key in row) {
+      if (this.config.remove.includes(key)) continue;
 
-        let newValue: undefined |string | string[];
+      const value = row[key as keyof T];
 
-        if (Array.isArray(value)) {
-          newValue = await Promise.all(value.map(async val => {
-            const newVal = await this.valueMappingService.getFieldValueMapping(val as string, key);
+      let newValue: undefined |string | string[];
 
-            return newVal ?? val as string;
-          }));
-        } else {
-          newValue = await this.valueMappingService.getFieldValueMapping(value as string, key);
-        }
+      if (Array.isArray(value)) {
+        newValue = await Promise.all(value.map(async val => {
+          const newVal = await this.valueMappingService.getFieldValueMapping(val as string, key);
 
-        if (Object.keys(this.config.mapOpenedIdsTo).includes(key)) {
-          const newKey = this.config.mapOpenedIdsTo[key as keyof typeof this.config.mapOpenedIdsTo];
+          return newVal ?? val as string;
+        }));
+      } else {
+        newValue = await this.valueMappingService.getFieldValueMapping(value as string, key);
+      }
 
-          (row[newKey as keyof T] as any) = row[key as keyof T];
-          (row[key as keyof T] as any) = newValue as any;
-        } else if (Object.keys(this.config.mapOpenedValuesTo).includes(key)) {
-          const newKey = this.config.mapOpenedValuesTo[key as keyof typeof this.config.mapOpenedValuesTo];
+      if (this.config.mapOpenedIdsTo?.[key]) {
+        const newKey = this.config.mapOpenedIdsTo[key as keyof typeof this.config.mapOpenedIdsTo];
 
-          (row[newKey as keyof T] as any) = newValue as any;
-        } else {
-          (row[key as keyof T] as any) = newValue as any;
-        }
+        (row[newKey as keyof T] as any) = row[key as keyof T];
+        (row[key as keyof T] as any) = newValue as any;
+      } else if (this.config.mapOpenedValuesTo?.[key]) {
+        const newKey = this.config.mapOpenedValuesTo[key as keyof typeof this.config.mapOpenedValuesTo];
+
+        (row[newKey as keyof T] as any) = newValue as any;
+      } else {
+        (row[key as keyof T] as any) = newValue as any;
       }
     }
   }

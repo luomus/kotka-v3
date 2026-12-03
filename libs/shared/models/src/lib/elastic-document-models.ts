@@ -208,6 +208,7 @@ export interface SearchField {
   type: string;
   hasRaw?: boolean;
   hasAutocomplete?: boolean;
+  hasTime?: boolean;
 }
 
 export const TEXT_TYPES: string[] = ['keyword', 'wildcard', 'text'];

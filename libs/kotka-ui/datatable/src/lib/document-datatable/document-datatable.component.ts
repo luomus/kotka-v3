@@ -21,7 +21,7 @@ import {
   SearchParams,
   UserService,
 } from '@kotka/ui/core';
-import { catchError, of } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 
 export interface DatatableLoadedData<
@@ -107,8 +107,16 @@ export class DocumentDatatableComponent<
       return undefined;
     }
 
+    let destroyed = false;
+    const requests = new Subscription();
+
     return {
       getRows: (params: GetRowsParams) => {
+        if (destroyed) {
+          params.failCallback();
+          return;
+        }
+
         const searchParams = this.dataService.getSearchParams(
           columns,
           params.startRow,
@@ -118,26 +126,34 @@ export class DocumentDatatableComponent<
           searchQuery,
         );
 
-        return this.dataService
-          .getRows<T, S>(dataType, index, searchParams, aggregateBy)
-          .pipe(
-            catchError((err) => {
-              if (err.status === 400) {
-                this.invalidQueryError.emit(err);
-                return of(undefined);
-              }
-              throw err;
+        requests.add(
+          this.dataService
+            .getRows<T, S>(dataType, index, searchParams, aggregateBy)
+            .subscribe({
+              next: (result) => {
+                if (destroyed) {
+                  return;
+                }
+                params.successCallback(result.member, result.totalItems);
+                this.loadData.emit({ searchParams, result });
+              },
+              error: (err) => {
+                if (destroyed) {
+                  return;
+                }
+                if (err.status === 400) {
+                  this.invalidQueryError.emit(err);
+                  params.successCallback([], 0);
+                  return;
+                }
+                params.failCallback();
+              },
             }),
-          )
-          .subscribe((result) => {
-            params.successCallback(
-              result?.member || [],
-              result?.totalItems || 0,
-            );
-            if (result) {
-              this.loadData.emit({ searchParams, result });
-            }
-          });
+        );
+      },
+      destroy: () => {
+        destroyed = true;
+        requests.unsubscribe();
       },
     };
   }

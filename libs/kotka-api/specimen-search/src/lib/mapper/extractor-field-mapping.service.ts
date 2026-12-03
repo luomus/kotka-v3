@@ -1,7 +1,7 @@
 import { JSONSchema4 } from 'json-schema';
 import { Injectable } from '@nestjs/common';
 import { LajiApiService, LajiStoreService, OldKotkaDataService } from '@kotka/api/services';
-import { CacheService, MultiSetEntry } from '@kotka/api/cache';
+import { Cached, CacheService, MultiSetEntry } from '@kotka/api/cache';
 import { Collection, Dataset, KotkaObjectFullType, Organization, Person, specimenIndices } from '@kotka/shared/models';
 import { lastValueFrom, map } from 'rxjs';
 import { PerStoreTtl } from 'cacheable';
@@ -9,11 +9,11 @@ import { specimenConfig } from '../extractor/config/specimen.config';
 import { identificationConfig } from '../extractor/config/identification.config';
 import { typeSpecimenConfig } from '../extractor/config/type-specimen.config';
 import { sampleConfig } from '../extractor/config/sample.config';
+import { baseConfig } from '../extractor/config/base.config';
+import { FieldProps } from '../extractor/base-extractor.service';
 
 const EXTRACTOR_TTL: PerStoreTtl = { primary:  '10m', secondary: '24h' };
-const KEY_FORM_ROOT = 'extractor_schema';
-const KEY_FORM_ENUM_ROOT = `${KEY_FORM_ROOT}_enum`;
-const KEY_FORM_FIELD_ROOT = `${KEY_FORM_ROOT}_fields`;
+const KEY_FORM_ROOT = 'extractor_schema_fields';
 const KEY_ALT_ROOT = 'extractor_alt';
 const KEY_DATASET_ROOT = 'extractor_dataset';
 const KEY_ORGANIZATION_ROOT = 'extractor_organization';
@@ -45,6 +45,10 @@ interface CollectionTreeNode {
   collectionName: string;
   collectionTree: string[];
   parent?: string;
+}
+
+interface FieldMapping {
+  [key: string]: { [value: string]: any};
 }
 
 @Injectable()
@@ -80,7 +84,7 @@ export class ExtractorFieldMappingService {
     }, EXTRACTOR_TTL, true);
 
     await this.cacheService.setValueWithFunc(KEY_FORM_ROOT, async () => {
-      return await this.initFormMappings();
+      return await this.initFieldProps();
     }, EXTRACTOR_TTL, true);
   }
 
@@ -239,143 +243,135 @@ export class ExtractorFieldMappingService {
     return collection.collectionName;
   }
 
-  async initFormMappings() {
+  async initFieldProps() {
     const schema = await lastValueFrom(this.storeService.getJsonSchema(KotkaObjectFullType.document).pipe(map(res => res.data)));
     const form = await lastValueFrom(this.lajiApiService.get<{schema: JSONSchema4}>('forms/MHL.1158').pipe(map(res => res.data?.schema)));
 
-    const schemaMappings = {} as { [key: string]: { [value: string]: string }};
+    const schemaMappings = {} as FieldMapping;
+
+    this.parseFieldProps('document', schema, form, schemaMappings);
 
     this.mapHardCodedFields(schemaMappings);
-
-    this.parseFormMappings('document', schema, form, schemaMappings);
 
     return schemaMappings;
   }
 
-  async parseFormMappings(parent: string, schema: JSONSchema4, form: JSONSchema4 | undefined, schemaEnums: { [key: string]: { [value: string]: string | {[key: string]: string}}}) {
+  async parseFieldProps(parent: string, schema: JSONSchema4, form: JSONSchema4 | undefined, schemaEnums: FieldMapping) {
     Object.keys(schema.properties!).forEach((property) => {
+      if (baseConfig.remove?.includes(property)) return;
+
       const formVal: JSONSchema4 = form?.properties?.[property];
       const schemaVal: JSONSchema4 = schema.properties[property];
-
-      this.mapLabels(parent, property, schemaVal, formVal, schemaEnums);
-
       const schemaItems = schemaVal.items as JSONSchema4;
-      const formItems = formVal?.items as JSONSchema4 | undefined;
 
-      if (schemaVal.type === 'string' && schemaVal.enum) {
-        this.mapEnums(parent, property, schemaVal, formVal, schemaEnums);
-      } else if (
-        schemaVal.type === 'array' &&
-        schemaItems?.type === 'string' &&
-        schemaItems?.enum) {
-          this.mapEnums(parent, property, schemaItems, formItems, schemaEnums);
-      } else if (
+      if (
         schemaVal.type === 'array' &&
         schemaItems?.properties &&
         extratedLevels[property]
       ) {
-        this.parseFormMappings(`${parent}.${extratedLevels[property] || property}`, schemaVal.items, formVal?.items, schemaEnums);
+        this.parseFieldProps(`${parent}.${extratedLevels[property] || property}`, schemaVal.items, formVal?.items, schemaEnums);
       } else if (
         schemaVal.type === 'object' &&
         schemaVal.properties &&
         extratedLevels[property])
       {
-        this.parseFormMappings(`${parent}.${extratedLevels[property] || property}`, schemaVal, formVal, schemaEnums);
+        this.parseFieldProps(`${parent}.${extratedLevels[property] || property}`, schemaVal, formVal, schemaEnums);
       }
+
+      const level = parent.split('.').slice(-1)[0];
+      const config = levelConfigs[level] || {};
+
+      if (config.remove?.includes(property)) return;
+
+      if (parent.includes('sample')) {
+        if (parent.includes('measurement')) return;
+
+        if (property === 'id') return;
+        else property = property.startsWith('sample') ? property : `sample${property.charAt(0).toUpperCase() + property.slice(1)}`;
+      }
+
+      this.mapFieldProps(schemaEnums, parent, property, schemaVal, formVal, config);
     });
   }
 
-  mapHardCodedFields(schemaEnums: { [key: string]: { [value: string]: string | {[key: string]: string}}}) {
-    if (!schemaEnums[KEY_FORM_FIELD_ROOT]) {
-      schemaEnums[KEY_FORM_FIELD_ROOT] = {};
+  mapHardCodedFields(schemaEnums: FieldMapping) {
+    if (!schemaEnums[KEY_FORM_ROOT]) {
+      schemaEnums[KEY_FORM_ROOT] = {};
     }
 
     specimenIndices.forEach((index) => {
-      const { hardCodedFields, autocompleteFields } = levelConfigs[index.replace('specimen_', '')];
+      const { hardCodedFields } = levelConfigs[index.replace('specimen_', '')];
 
       Object.keys(hardCodedFields).forEach((key) => {
-        schemaEnums[KEY_FORM_FIELD_ROOT][key] = {
-          ...hardCodedFields[key],
-          hasAutocomplete: autocompleteFields[key] ?? false,
-      };
+        schemaEnums[KEY_FORM_ROOT][key] = hardCodedFields[key];
       });
     });
   }
 
-  mapLabels(path: string, key: string, schema: JSONSchema4, form: JSONSchema4 | undefined, enums: { [key: string]: {[value: string]: string | {[key: string]: string} }}) {
+  mapFieldProps(schemaEnums: FieldMapping, path: string, key: string, schema: JSONSchema4, form: JSONSchema4 | undefined, config, schemaField = true) {
     const level = path.split('.').slice(-1)[0];
 
-    const { autocompleteFields, remove, mapOpenedIdsTo, mapOpenedValuesTo } = levelConfigs[level] || {};
-
-    if (mapOpenedIdsTo?.[key]) {
-      this.mapLabels(path, mapOpenedIdsTo[key], schema, form, enums);
-    } else if (mapOpenedValuesTo?.[key]) {
-      this.mapLabels(path, mapOpenedValuesTo[key], schema, form, enums);
-    }
+    const { remove, mapOpenedIdsTo, mapOpenedValuesTo } = levelConfigs[level] || {};
 
     if (remove?.includes(key)) {
       return;
     }
 
-    if (path.includes('sample')) {
-      if (path.includes('measurement')) return;
-
-      if (key === 'id') return;
-      else key = key.startsWith('sample') ? key : `sample${key.charAt(0).toUpperCase() + key.slice(1)}`;
-    }
-
-    if (!enums[KEY_FORM_FIELD_ROOT]) {
-      enums[KEY_FORM_FIELD_ROOT] = {};
+    if (mapOpenedIdsTo?.[key]) {
+      this.mapFieldProps(schemaEnums, path, mapOpenedIdsTo[key], schema, form, config, false);
+    } else if (mapOpenedValuesTo?.[key]) {
+      this.mapFieldProps(schemaEnums, path, mapOpenedValuesTo[key], schema, form, config, false);
     }
 
     const hardCodedField = levelConfigs[level]?.hardCodedFields?.[key];
 
-    enums[KEY_FORM_FIELD_ROOT][key] = {
+    if (!schema.range) return;
+
+    const rangeIsOpenable = !(schema.range.startsWith('xsd:') || schema.range.startsWith('rdfs:'));
+
+    if (!schemaEnums[KEY_FORM_ROOT]) {
+      schemaEnums[KEY_FORM_ROOT] = {};
+    }
+
+    schemaEnums[`${KEY_FORM_ROOT}`][key] = {
       label: hardCodedField?.label ?? form?.title ?? schema?.title ?? key,
       level: level,
-      hasAutocomplete: autocompleteFields?.includes(key) ?? false,
+      hasAutocomplete: (schema.range === 'xsd:string') || (rangeIsOpenable && !mapOpenedIdsTo?.[key]),
+      openRange: rangeIsOpenable ? schema.range : undefined,
+      enums: schemaField ? this.mapEnums(schema, form) : undefined
     };
   }
 
-  mapEnums(path: string,property: string, schema: JSONSchema4, form: JSONSchema4 | undefined, enums) {
-    const level = path.split('.').slice(-1)[0];
-
-    const { remove } = levelConfigs[level] || {};
-
-    if (remove?.includes(property)) {
-      return;
+  mapEnums(schema: JSONSchema4, form: JSONSchema4 | undefined) {
+    if (schema.type === 'array') {
+      schema = schema.items as JSONSchema4;
+      form = form?.items as JSONSchema4 | undefined;
     }
 
     if (form?.oneOf) {
-      return enums[`${KEY_FORM_ENUM_ROOT}_${property}`] = Object.fromEntries(form.oneOf.map((e) => [e.const, e.title]));
+      return Object.fromEntries(form.oneOf.map((e) => [e.const, e.title]));
+    } else if (schema.enum) {
+      return Object.fromEntries(schema.enum.map((key, index) => {
+        return [key, schema.enumNames?.[index] ?? key];
+      }));
     }
 
-    enums[`${KEY_FORM_ENUM_ROOT}_${property}`] = Object.fromEntries(schema.enum.map((key, index) => {
-      return [key, schema.enumNames?.[index] ?? key];
-    }));
+    return undefined;
   }
 
-  async getFormEnum(key: string, field: string) {
-    const values = await this.cacheService.getValueWithMultiSet<{ [value: string]: string }>(
-      `${KEY_FORM_ENUM_ROOT}_${field}`,
-      KEY_FORM_ROOT,
-      EXTRACTOR_TTL,
-      async () => {
-        return await this.initFormMappings();
-      }
-    );
+  async getFormEnum(key: string, field: string, fieldProps: FieldProps) {
 
-    if (values?.[key]) {
-      return values[key];
+    if (fieldProps.enums?.[key]) {
+      return fieldProps.enums[key];
     }
 
-    if (!values) {
-      console.warn(`ElasticExtract: field ${field} not found in schema enums`);
-      return;
+    if (!fieldProps.enums) {
+      console.warn(`ElasticExtract: field ${field} has no enums, defaulting to ${key} as fallback.`);
+      return key;
     }
 
-    if (!values[field]) {
-      console.warn(`ElasticExtract: value ${key} not found in schema enums for field ${field}, using ${key} as fallback.`);
+    if (!fieldProps.enums[field]) {
+      console.warn(`ElasticExtract: value ${key} not found in enums for field ${field}, using ${key} as fallback.`);
     }
 
     return key;
@@ -383,15 +379,27 @@ export class ExtractorFieldMappingService {
 
   async getFormFields() {
     const fields = await this.cacheService.getValueWithMultiSet<{ [key: string]: any }>(
-      KEY_FORM_FIELD_ROOT,
+      KEY_FORM_ROOT,
       KEY_FORM_ROOT,
       EXTRACTOR_TTL,
       async () => {
-        return await this.initFormMappings();
+        return await this.initFieldProps();
       }
     );
 
     return fields;
+  }
+
+  async getFormField(field: string) {
+    const fields = await this.getFormFields();
+    return fields?.[field];
+  }
+
+  @Cached(`${KEY_FORM_ROOT}_autocompleteFields`, '10m')
+  async getAutocompleteFields() {
+    const formFields = await this.getFormFields();
+
+    return Object.keys(formFields).filter(key => formFields[key]?.hasAutocomplete);
   }
 
   async getAltEnum(key: string, field: string) {
@@ -459,21 +467,31 @@ export class ExtractorFieldMappingService {
   }
 
   async getFieldValueMapping(value: string, field: string) {
-    switch (field) {
-      case 'creator':
-      case 'editor':
+    const fieldProps = await this.getFormField(field);
+    const openRange = fieldProps?.openRange;
+
+    if (!fieldProps) {
+      console.warn(`ElasticExtract: field properties for ${field} not found, using ${value} as fallback`);
+      return value;
+    }
+
+    switch (openRange) {
+      case undefined:
+      case 'MY.measurementClass':
+      case 'MY.document':
+        return value;
+      case 'MA.person':
         return await this.getUserLabel(value);
-      case 'acquiredFromOrganization':
-      case 'owner':
+      case 'MOS.organization':
         return await this.getOrganizationLabel(value);
-      case 'datasetID':
+      case 'GX.dataset':
         return await this.getDatasetLabel(value);
-      case 'collectionID':
+      case 'MY.collection':
         return await this.getCollectionLabel(value);
-      case 'endangeredStatus':
+      case 'MX.iucnStatus':
         return await this.getAltEnum(value, 'MX.iucnStatuses');
       default:
-        return await this.getFormEnum(value, field);
+        return await this.getFormEnum(value, field, fieldProps);
     }
   }
 }

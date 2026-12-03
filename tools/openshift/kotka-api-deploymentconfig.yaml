@@ -127,6 +127,12 @@ spec:
                 configMapKeyRef:
                   name: kotka-config
                   key: TAXON_LINKING_URL
-          resources: {}
+          resources:
+            requests:
+              cpu: 0.1
+              memory: 200Mi
+            limits:
+              cpu: 0.5
+              memory: 1Gi
           imagePullPolicy: Always
       restartPolicy: Always
