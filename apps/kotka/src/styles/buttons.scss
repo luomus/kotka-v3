@@ -1,5 +1,23 @@
 @import "styles/bootstrap";
 
+$btn-sizes: (
+  sm: ($btn-padding-y-sm, $btn-padding-x-sm, $btn-font-size-sm, $btn-border-radius-sm),
+  md: ($btn-padding-y, $btn-padding-x, $btn-font-size, $btn-border-radius),
+  lg: ($btn-padding-y-lg, $btn-padding-x-lg, $btn-font-size-lg, $btn-border-radius-lg)
+);
+
+@each $size, $values in $btn-sizes {
+  @each $breakpoint, $min-width in $grid-breakpoints {
+    @if $breakpoint != xs {
+      @include media-breakpoint-up($breakpoint) {
+        .btn-#{$breakpoint}-#{$size} {
+          @include button-size(nth($values, 1), nth($values, 2), nth($values, 3), nth($values, 4));
+        }
+      }
+    }
+  }
+}
+
 .btn-primary, .btn-success, .btn-danger, .btn-info {
   color: $white !important;
 }

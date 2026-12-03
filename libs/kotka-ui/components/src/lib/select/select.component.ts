@@ -55,7 +55,6 @@ const isMessage = (option: SelectOption): option is SelectMessage =>
       [ngbTypeahead]="search"
       [resultTemplate]="optionTemplate"
       [container]="'body'"
-      popupClass="kui-select-popup"
       (ngModelChange)="searchText.set($event ?? '')"
       (selectItem)="onSelectItem($event)"
       (focus)="onFocus()"

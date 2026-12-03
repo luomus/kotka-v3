@@ -33,6 +33,7 @@ import { LocationFilter } from '../models/models';
       </ng-container>
     </kui-modal>
   `,
+  styleUrls: ['./location-filter-modal.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     LajiMapComponent,
@@ -40,19 +41,6 @@ import { LocationFilter } from '../models/models';
     ModalFooterDirective,
     ModalHeaderDirective,
   ],
-  styles: `
-    :host,
-    kui-modal {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-    }
-
-    kui-laji-map {
-      flex: 1 1 auto;
-    }
-  `,
 })
 export class LocationFilterModalComponent {
   modal = inject(NgbActiveModal);

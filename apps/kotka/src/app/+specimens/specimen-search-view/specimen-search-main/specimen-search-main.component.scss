@@ -48,8 +48,12 @@
     flex-direction: column;
   }
 
+  .main-content-column {
+    margin-top: map-get($spacers, 2);
+  }
+
   .specimen-sidebar {
-    gap: map.get($spacers, 3);
+    gap: map.get($spacers, 2);
     position: static;
     height: auto !important;
     overflow: visible;

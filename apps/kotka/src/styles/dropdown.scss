@@ -1,5 +1,20 @@
+@import "styles/bootstrap";
+
 .dropdown-item:has(.non-selectable-option) {
   pointer-events: none;
   color: var(--bs-secondary-color);
   background-color: transparent;
+}
+
+@include media-breakpoint-down(md) {
+  .dropdown-menu {
+    max-width: calc(100vw - 1rem);
+    max-height: 50vh;
+    overflow-y: auto;
+
+    .dropdown-item {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
 }
