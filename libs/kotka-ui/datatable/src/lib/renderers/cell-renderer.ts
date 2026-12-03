@@ -3,7 +3,7 @@ import { ICellRendererParams } from '@ag-grid-community/core';
 import { Observable, of } from 'rxjs';
 import { ColDef } from '../models/models';
 import { Injector } from '@angular/core';
-import { getDefaultValueFormat } from '@kotka/ui/datatable';
+import { getDefaultValueFormat } from '../services/datatable-column-utils';
 
 export class CellRendererComponent<
   T extends ICellRendererParams = ICellRendererParams,
