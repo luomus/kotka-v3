@@ -1,6 +1,15 @@
 @use "sass:map";
 @import "styles/bootstrap";
 
+@include media-breakpoint-up(md) {
+  :host(.fill-height) .mobile-overlay {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
 @include media-breakpoint-down(md) {
   .mobile-overlay {
     position: fixed;

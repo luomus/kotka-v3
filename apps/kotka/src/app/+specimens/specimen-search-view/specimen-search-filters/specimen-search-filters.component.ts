@@ -12,9 +12,7 @@ import {
 import {
   KotkaDocumentType, IndexType, FieldAggregate
 } from '@kotka/shared/models';
-import { FormsModule } from '@angular/forms';
 import {
-  DataTypeNamePipePipe,
   toMap,
   UserService,
 } from '@kotka/ui/core';
@@ -36,14 +34,7 @@ import {
   SpecimenSearchFilters,
 } from '../models/models';
 import { DecimalPipe } from '@angular/common';
-import { SpinnerComponent } from '@kotka/ui/components';
-
-export const INDEX_OPTIONS: IndexType[] = [
-  'unit',
-  'identification',
-  'typeSpecimen',
-  'sample',
-];
+import { MobileOverlayComponent, SpinnerComponent } from '@kotka/ui/components';
 
 @Component({
   selector: 'kotka-specimen-search-filters',
@@ -51,10 +42,9 @@ export const INDEX_OPTIONS: IndexType[] = [
   styleUrls: ['./specimen-search-filters.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FormsModule,
     AggregationsComponent,
-    DataTypeNamePipePipe,
     DecimalPipe,
+    MobileOverlayComponent,
     SpinnerComponent,
   ],
 })
@@ -77,7 +67,10 @@ export class SpecimenSearchFiltersComponent implements OnDestroy {
   minAggregateSize = input.required<number>();
   maxAggregateSize = input.required<number>();
 
-  indexOptions = INDEX_OPTIONS;
+  mobileBadge = computed(() => {
+    const count = this.filters().fieldValues.length + (this.filters().location ? 1 : 0);
+    return count > 0 ? `${count} active` : '';
+  });
 
   private modalRef?: NgbModalRef;
 

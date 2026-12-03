@@ -56,6 +56,9 @@ const BODY_OPEN_CLASS = 'mobile-overlay-open';
     </section>
   `,
   styleUrls: ['./mobile-overlay.component.scss'],
+  host: {
+    '[class.fill-height]': 'fillHeight()',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MobileOverlayComponent implements OnDestroy {
@@ -65,6 +68,7 @@ export class MobileOverlayComponent implements OnDestroy {
   panelId = input.required<string>();
   icon = input<string>();
   badge = input<string>();
+  fillHeight = input(false);
 
   expanded = signal(false);
 

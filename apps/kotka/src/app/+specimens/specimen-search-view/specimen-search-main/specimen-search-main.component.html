@@ -1,38 +1,31 @@
 <div class="row g-3 content-row">
   <div class="col-12 col-md-3 col-lg-2 content-column">
-    <kui-mobile-overlay
-      #filtersOverlay
-      title="Filters"
-      panelId="specimen-search-filters"
-      icon="fa-filter"
-      [badge]="activeFiltersBadge()"
+    <aside
+      #sidebar
+      class="specimen-sidebar"
+      [style.height]="sidebarHeight()"
     >
-      <aside
-        #sidebar
-        class="specimen-sidebar"
-        [style.height]="sidebarHeight()"
-      >
-        <kotka-specimen-search-filters
-          [(index)]="index"
-          [(filters)]="filters"
-          [(aggregateSettings)]="aggregateSettings"
-          [aggregateResults]="aggregateResults()"
-          [fieldData]="fieldData()"
-          [defaultAggregateFields]="defaultAggregateFields()"
-          [defaultAggregateSize]="defaultAggregateSize()"
-          [minAggregateSize]="minAggregateSize()"
-          [maxAggregateSize]="maxAggregateSize()"
-        ></kotka-specimen-search-filters>
-      </aside>
-      <button
-        kuiMobileOverlayFooter
-        type="button"
-        class="btn btn-primary w-100"
-        (click)="filtersOverlay.close()"
-      >
-        Show results
-      </button>
-    </kui-mobile-overlay>
+      <div>
+        <label class="form-label filters-label" for="specimen-result-type">Result type:</label>
+        <select id="specimen-result-type" class="form-select" [(ngModel)]="index">
+          @for (indexOption of indexOptions; track $index) {
+            <option [ngValue]="indexOption">{{ dataType | dataTypeName: true: false: indexOption }}</option>
+          }
+        </select>
+      </div>
+      <hr class="d-none d-md-block">
+      <kotka-specimen-search-filters
+        [(index)]="index"
+        [(filters)]="filters"
+        [(aggregateSettings)]="aggregateSettings"
+        [aggregateResults]="aggregateResults()"
+        [fieldData]="fieldData()"
+        [defaultAggregateFields]="defaultAggregateFields()"
+        [defaultAggregateSize]="defaultAggregateSize()"
+        [minAggregateSize]="minAggregateSize()"
+        [maxAggregateSize]="maxAggregateSize()"
+      ></kotka-specimen-search-filters>
+    </aside>
   </div>
   <div class="col-12 col-md-9 col-lg-10 content-column main-content-column">
     <kui-specimen-search

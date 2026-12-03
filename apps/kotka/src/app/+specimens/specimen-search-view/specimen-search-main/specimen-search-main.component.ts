@@ -27,7 +27,7 @@ import {
   ElasticsearchQuery,
 } from '@kotka/shared/models';
 import { FormsModule } from '@angular/forms';
-import { AggregateBy, WINDOW } from '@kotka/ui/core';
+import { AggregateBy, DataTypeNamePipePipe, WINDOW } from '@kotka/ui/core';
 import {
   AggregateSettings,
   FieldData,
@@ -36,7 +36,6 @@ import {
 import { SpecimenIdSearchValue, SpecimenSearchQuery, SpecimenSearchComponent
 } from '@kotka/ui/search';
 import { NgbAlert, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
-import { MobileOverlayComponent } from '@kotka/ui/components';
 import { SpecimenSearchFiltersComponent } from '../specimen-search-filters/specimen-search-filters.component';
 import { getSpecimenSearchQuery } from '../service/specimen-search-query-utils';
 import { isEqual } from 'lodash';
@@ -55,17 +54,18 @@ export const INDEX_OPTIONS: IndexType[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
+    DataTypeNamePipePipe,
     DocumentDatatableComponent,
     SpecimenSearchComponent,
     NgbAlert,
     SpecimenSearchFiltersComponent,
-    MobileOverlayComponent,
   ],
 })
 export class SpecimenSearchMainComponent implements OnDestroy {
   private window = inject(WINDOW);
 
   dataType: KotkaDocumentType.specimen = KotkaDocumentType.specimen;
+  indexOptions = INDEX_OPTIONS;
 
   index = model.required<IndexType>();
   aggregateSettings = model.required<AggregateSettings | undefined>();
@@ -90,12 +90,6 @@ export class SpecimenSearchMainComponent implements OnDestroy {
   aggregateResults = signal<FieldAggregate[] | undefined>(undefined);
   searchError = signal<string | undefined>(undefined);
 
-  activeFiltersBadge = computed(
-    () => {
-      const count = this.filters().fieldValues.length + (this.filters().location ? 1 : 0);
-      return count > 0 ? `${count} active` : '';
-    },
-  );
   sidebarHeight = signal<string | undefined>(undefined);
 
   private modalRef?: NgbModalRef;

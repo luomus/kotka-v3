@@ -24,7 +24,6 @@
 .specimen-sidebar {
   display: flex;
   flex-direction: column;
-  gap: map.get($spacers, 3);
   position: sticky;
   top: $spacer;
   overflow: hidden;
@@ -32,6 +31,11 @@
   background-color: $gray-100;
   border: $border-width solid $border-color;
   border-radius: $border-radius-lg;
+}
+
+.filters-label {
+  font-weight: $font-weight-semibold;
+  margin-bottom: map.get($spacers, 1);
 }
 
 .specimen-datatable {
@@ -45,6 +49,7 @@
   }
 
   .specimen-sidebar {
+    gap: map.get($spacers, 3);
     position: static;
     height: auto !important;
     overflow: visible;
