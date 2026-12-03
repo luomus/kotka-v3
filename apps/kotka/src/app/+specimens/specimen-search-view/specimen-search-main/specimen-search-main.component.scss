@@ -40,6 +40,10 @@
 }
 
 @include media-breakpoint-down(md) {
+  .content-row {
+    flex-direction: column;
+  }
+
   .specimen-sidebar {
     position: static;
     height: auto !important;

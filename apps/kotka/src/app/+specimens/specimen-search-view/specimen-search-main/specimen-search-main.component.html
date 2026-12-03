@@ -35,26 +35,15 @@
     </kui-mobile-overlay>
   </div>
   <div class="col-12 col-md-9 col-lg-10 content-column main-content-column">
-    <kui-mobile-overlay
-      #searchOverlay
+    <kui-specimen-search
       class="d-block mb-3"
-      title="Search query"
-      panelId="specimen-search-query"
-      icon="fa-magnifying-glass"
-      sectionClass="bg-light"
-      [badge]="activeSearchBadge()"
+      [searchQuery]="textSearchQuery()"
+      [idSearchText]="idSearchValue().text"
+      [fields]="fieldData().fields"
+      (search)="onSearch($event)"
+      (clear)="onClear($event)"
     >
-      @if (fieldData(); as fieldData) {
-        <kui-specimen-search
-          [searchQuery]="textSearchQuery()"
-          [idSearchText]="idSearchValue().text"
-          [fields]="fieldData.fields"
-          (search)="onSearch($event); searchOverlay.close()"
-          (clear)="onClear($event)"
-        >
-        </kui-specimen-search>
-      }
-    </kui-mobile-overlay>
+    </kui-specimen-search>
     @if (fieldData(); as fieldData) {
       @if (searchError()) {
         <ngb-alert type="danger" [dismissible]="false">

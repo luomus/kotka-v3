@@ -36,7 +36,6 @@ const BODY_OPEN_CLASS = 'mobile-overlay-open';
     <section
       class="mobile-overlay"
       [id]="panelId()"
-      [class]="sectionClass()"
       [class.mobile-collapsed]="!expanded()"
       (keydown.escape)="onEscape($event)"
     >
@@ -66,7 +65,6 @@ export class MobileOverlayComponent implements OnDestroy {
   panelId = input.required<string>();
   icon = input<string>();
   badge = input<string>();
-  sectionClass = input<string>();
 
   expanded = signal(false);
 

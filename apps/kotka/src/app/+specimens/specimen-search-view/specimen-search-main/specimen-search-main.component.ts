@@ -90,9 +90,6 @@ export class SpecimenSearchMainComponent implements OnDestroy {
   aggregateResults = signal<FieldAggregate[] | undefined>(undefined);
   searchError = signal<string | undefined>(undefined);
 
-  activeSearchBadge = computed(
-    () => (this.textSearchQuery() || this.idSearchValue().text ? 'active' : ''),
-  );
   activeFiltersBadge = computed(
     () => {
       const count = this.filters().fieldValues.length + (this.filters().location ? 1 : 0);

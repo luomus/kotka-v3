@@ -1,0 +1,86 @@
+<kui-mobile-overlay
+  title="Search query"
+  [panelId]="panelId()"
+  icon="fa-magnifying-glass"
+  [badge]="mobileBadge()"
+>
+  <ng-content select="[kuiSearchBeforeEditor]"></ng-content>
+  <div class="card mt-2 mb-2">
+    <div
+      class="card-header"
+      [class.border-0]="collapsed() && contentHidden()"
+    >
+      <div class="d-none d-md-block">
+        <button
+          type="button"
+          class="btn btn-link text-secondary"
+          data-collapse-toggle
+          [attr.aria-expanded]="!collapsed()"
+          [title]="collapsed() ? 'Expand search' : 'Collapse search'"
+          [attr.aria-label]="collapsed() ? 'Expand search' : 'Collapse search'"
+          (click)="onToggleCollapse()"
+        >
+          <i class="fa" [class.fa-chevron-right]="collapsed()" [class.fa-chevron-down]="!collapsed()"></i>
+        </button>
+        <h5 class="card-title d-inline">Search query</h5>
+      </div>
+      <div [ngbCollapse]="collapsed()" [animation]="false" class="m-auto">
+        <div class="btn-group mode-select" role="group" aria-label="Search mode">
+          <button
+            class="btn btn-outline-secondary"
+            [class.active]="mode() === 'builder'"
+            [attr.aria-pressed]="mode() === 'builder'"
+            (click)="setMode('builder')"
+          >
+            Search builder
+          </button>
+          <button
+            class="btn btn-outline-secondary"
+            [class.active]="mode() === 'text'"
+            [attr.aria-pressed]="mode() === 'text'"
+            (click)="setMode('text')"
+          >
+            Advanced search
+          </button>
+        </div>
+      </div>
+      <div [ngbCollapse]="collapsed()" [animation]="false" class="header-actions">
+        <ng-content select="[kuiSearchHeaderActions]"></ng-content>
+      </div>
+    </div>
+
+    <div [ngbCollapse]="collapsed()" (hidden)="contentHidden.set(true)">
+      <div class="card-body">
+        @if (fields()) {
+          @if (mode() === 'builder') {
+            <kui-search-builder
+              [(query)]="builderQuery"
+              [fields]="validFields()"
+              [fieldMap]="validFieldMap()"
+              [multiFields]="builderMultiFields()"
+              [multiFieldMap]="builderMultiFieldMap()"
+              (enterSubmit)="enterSubmit.emit()"
+            ></kui-search-builder>
+          } @else {
+            <kui-text-search
+              [(text)]="text"
+              [fields]="validFields()"
+              [fieldMap]="validFieldMap()"
+              (enterSubmit)="enterSubmit.emit()"
+            ></kui-text-search>
+          }
+        } @else {
+          <kui-spinner></kui-spinner>
+        }
+      </div>
+      @if (searchActionsTpl(); as searchActionsTpl) {
+        <div class="card-footer d-none d-md-block">
+          <ng-container *ngTemplateOutlet="searchActionsTpl"></ng-container>
+        </div>
+      }
+    </div>
+  </div>
+  <div kuiMobileOverlayFooter>
+    <ng-container *ngTemplateOutlet="searchActionsTpl()"></ng-container>
+  </div>
+</kui-mobile-overlay>
