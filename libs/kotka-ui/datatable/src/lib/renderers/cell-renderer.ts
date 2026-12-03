@@ -3,6 +3,7 @@ import { ICellRendererParams } from '@ag-grid-community/core';
 import { Observable, of } from 'rxjs';
 import { ColDef } from '../models/models';
 import { Injector } from '@angular/core';
+import { getDefaultValueFormat } from '@kotka/ui/datatable';
 
 export class CellRendererComponent<
   T extends ICellRendererParams = ICellRendererParams,
@@ -26,10 +27,7 @@ export class CellRendererComponent<
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   static getExportValue(value: any, row: any, params?: any, fetchData?: any): string {
-    if (value === undefined || value === null) {
-      return '';
-    }
-    return '' + value;
+    return getDefaultValueFormat(value);
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
