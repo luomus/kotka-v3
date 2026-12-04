@@ -39,7 +39,7 @@
           class="datepicker-dropdown"
           [style.top.px]="dropdownPosition().top"
           [style.left.px]="dropdownPosition().left"
-          (mousedown)="onDatepickerMousedown($event)"
+          (pointerdown)="onDatepickerPointerdown($event)"
           (focusout)="onDatepickerFocusout($event)"
           (keydown)="onDatepickerKeydown($event)"
           (dateSelect)="applyDateSuggestion($event, currentSuggestions.suffix)"
@@ -50,7 +50,7 @@
           class="datetimepicker-dropdown"
           [style.top.px]="dropdownPosition().top"
           [style.left.px]="dropdownPosition().left"
-          (mousedown)="onDatepickerMousedown($event)"
+          (pointerdown)="onDatepickerPointerdown($event)"
           (focusout)="onDatepickerFocusout($event)"
           (keydown)="onDatepickerKeydown($event)"
         >

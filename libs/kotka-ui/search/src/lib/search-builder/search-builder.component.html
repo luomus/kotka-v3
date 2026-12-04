@@ -116,15 +116,15 @@
       </div>
 
       <div>
-        <button class="btn btn-sm btn-outline-secondary me-2" (click)="addCriteria(groupIdx)">+ Add criteria</button>
+        <button class="btn btn-md-sm btn-outline-secondary me-2" (click)="addCriteria(groupIdx)">+ Add criteria</button>
         @if (query.groups.length === 1) {
-          <button class="btn btn-sm btn-outline-secondary" (click)="addGroup()">+ Add group</button>
+          <button class="btn btn-md-sm btn-outline-secondary" (click)="addGroup()">+ Add group</button>
         }
       </div>
     </div>
   }
 
   @if (query.groups.length !== 1) {
-    <button class="btn btn-sm btn-outline-secondary" (click)="addGroup()">+ Add group</button>
+    <button class="btn btn-md-sm btn-outline-secondary" (click)="addGroup()">+ Add group</button>
   }
 }
