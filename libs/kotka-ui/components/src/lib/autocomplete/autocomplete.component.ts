@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  HostListener,
   input,
+  viewChild,
 } from '@angular/core';
 import { AutocompleteResult } from '@kotka/shared/models';
 import {
@@ -56,6 +58,8 @@ export type { FetchAutocompleteResultsFunc } from '../autocomplete-base/autocomp
   imports: [FormsModule, NgbTypeahead],
 })
 export class AutocompleteComponent extends AutocompleteBaseComponent {
+  private typeahead = viewChild.required(NgbTypeahead);
+
   ariaLabel = input<string>();
 
   typeaheadValue: string | AutocompleteResult = '';
@@ -64,6 +68,11 @@ export class AutocompleteComponent extends AutocompleteBaseComponent {
 
   protected onValueChange(value?: string) {
     this.typeaheadValue = value ?? '';
+  }
+
+  @HostListener('window:resize')
+  onResize() {
+    this.typeahead().dismissPopup();
   }
 
   onSelectItem(value: NgbTypeaheadSelectItemEvent<AutocompleteResult>) {

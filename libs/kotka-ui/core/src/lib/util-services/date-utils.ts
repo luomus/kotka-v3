@@ -46,7 +46,14 @@ export function parseIsoDateTime(value: string): ParsedDateTime {
 }
 
 export function parseDisplayDateTime(value: string): ParsedDateTime {
-  return parseDateTime(value, 'finnish');
+  const result = parseDateTime(value, 'finnish');
+  if (!result.isValid) {
+    const isoResult = parseIsoDateTime(value);
+    if (isoResult.isValid) {
+      return isoResult;
+    }
+  }
+  return result;
 }
 
 export function formatIsoDateTime(

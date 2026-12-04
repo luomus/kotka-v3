@@ -25,7 +25,7 @@
       <div class="container ms-0 ps-0">
         @for (criteria of group.criteria; track $index; let critIdx = $index; let last = $last) {
           <div class="row g-2 mb-2 search-criteria">
-            <div class="col col-12 col-md">
+            <div class="col col-12 search-field">
               <kui-field-select
                 placeholder="Any field"
                 [fields]="fields()"
@@ -36,7 +36,7 @@
               ></kui-field-select>
             </div>
 
-            <div class="col col-12 col-md">
+            <div class="col col-12 search-operator">
               <select
                 class="form-select"
                 aria-label="Search operator"
@@ -50,7 +50,7 @@
               </select>
             </div>
 
-            <div class="col col-12 col-md">
+            <div class="col col-12 search-values">
               <div class="row g-2">
                 <div class="col col-12 col-md">
                   @if (criteria | criteriaCanHaveValue) {

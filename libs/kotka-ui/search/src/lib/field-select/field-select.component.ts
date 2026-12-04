@@ -21,7 +21,7 @@ interface FieldTypeaheadOption extends AutocompleteResult {
       [value]="value()"
       [placeholder]="placeholder()"
       ariaLabel="Search field"
-      [minCharacters]="0"
+      [minCharacters]="1"
       [resultTemplate]="resultTemplate"
       [fetchResultsFunc]="fetchResultsFunc"
       [showSuggestionsLoadingSpinner]="false"

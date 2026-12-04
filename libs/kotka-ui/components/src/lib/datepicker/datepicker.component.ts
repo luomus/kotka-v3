@@ -3,10 +3,12 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
+  HostListener,
   input,
   model,
   signal,
-  viewChild
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -38,6 +40,7 @@ import { DatetimepickerComponent } from './datetimepicker.component';
         (keydown.enter)="onInputCommit()"
       />
       <button
+        #popoverElement
         type="button"
         class="btn btn-outline-secondary"
         aria-label="Toggle datepicker"
@@ -47,7 +50,7 @@ import { DatetimepickerComponent } from './datetimepicker.component';
         triggers="manual"
         autoClose="outside"
         container="body"
-        placement="bottom"
+        [placement]="['bottom', 'bottom-end', 'top', 'top-end', 'auto']"
         (click)="toggleDatePicker()"
       >
         <i class="fa fa-calendar-days"></i>
@@ -94,6 +97,7 @@ export class DatepickerComponent {
       (this.includeTime() ? 'dd.mm.yyyy hh:mm:ss' : 'dd.mm.yyyy'),
   );
 
+  popoverElement = viewChild.required<ElementRef>('popoverElement');
   popover = viewChild.required<NgbPopover>('dateTimePicker');
 
   private activeDisplayValue = '';
@@ -112,6 +116,11 @@ export class DatepickerComponent {
 
       this.applyDisplayValue(this.activeDisplayValue, includeTime);
     });
+  }
+
+  @HostListener('window:resize')
+  onResize() {
+    this.popover().close();
   }
 
   onInputChange(value: string) {

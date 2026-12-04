@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  HostListener,
   input,
   signal,
   viewChild,
@@ -138,10 +139,15 @@ export class SelectComponent extends AutocompleteBaseComponent {
         return this.fetchSuggestions(term).pipe(
           map((results) =>
             results.length ? results : [{ message: this.notFoundText() }],
-          )
+          ),
         );
       }),
     );
+
+  @HostListener('window:resize')
+  onResize() {
+    this.typeahead().dismissPopup();
+  }
 
   onSelectItem(event: NgbTypeaheadSelectItemEvent<SelectOption>) {
     event.preventDefault();
