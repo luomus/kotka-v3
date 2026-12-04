@@ -38,7 +38,7 @@ export class FieldDataService {
           const columns: DatatableColumn[] = fields.map((field) => {
             let baseColumn: Partial<DatatableColumn> = {};
             if (DATE_TYPES.includes(field.type)) {
-              baseColumn = getDateColumnOptions();
+              baseColumn = getDateColumnOptions(field.hasTime, field.hasTime);
             } else if (BOOLEAN_TYPES.includes(field.type)) {
               baseColumn = getBooleanColumnOptions();
             } else if (GEO_POINT_TYPES.includes(field.type)) {
@@ -100,9 +100,7 @@ export class FieldDataService {
         }),
         lockPosition: 'left',
       },
-      sampleDocumentURI: getUriColumnOptions({ showEditLink: false }),
-      dateCreated: getDateColumnOptions(true, true),
-      dateEdited: getDateColumnOptions(true, true),
+      sampleDocumentURI: getUriColumnOptions({ showEditLink: false })
     };
   }
 }
