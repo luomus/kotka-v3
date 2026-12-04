@@ -22,27 +22,34 @@ export function validateBuilderQueryValues(
         );
       }
 
-      const type = field?.type;
       if (
-        BOOLEAN_TYPES.includes(type) &&
-        (!isValidBooleanValue(criteria.value) ||
-          !isValidBooleanValue(criteria.value2))
+        !isValidFieldValue(criteria.value, field) ||
+        !isValidFieldValue(criteria.value2, field)
       ) {
         throw new Error(
-          `Unsupported value for boolean field "${criteria.field}"`,
+          `Unsupported value for field "${criteria.field}"`,
         );
-      }
-      if (
-        DATE_TYPES.includes(type) &&
-        (!isValidDateValue(criteria.value, field.hasTime) ||
-          !isValidDateValue(criteria.value2, field.hasTime))
-      ) {
-        throw new Error(`Unsupported value for date field "${criteria.field}"`);
       }
     });
   });
 
   return query;
+}
+
+export function isValidFieldValue(
+  value: string | undefined,
+  field?: SearchField | MultiSearchField,
+): boolean {
+  if (!field) {
+    return true;
+  }
+  if (BOOLEAN_TYPES.includes(field.type)) {
+    return isValidBooleanValue(value);
+  }
+  if (DATE_TYPES.includes(field.type)) {
+    return isValidDateValue(value, field.hasTime);
+  }
+  return true;
 }
 
 function isValidBooleanValue(value?: string): boolean {

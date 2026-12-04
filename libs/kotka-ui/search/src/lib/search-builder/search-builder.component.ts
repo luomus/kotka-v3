@@ -19,6 +19,7 @@ import { CriteriaCanHaveValuePipe } from '../pipes/criteria-can-have-value.pipe'
 import { SearchField } from '@kotka/shared/models';
 import { OperatorsForFieldPipe, getOperatorsForField } from '../pipes/operators-for-field.pipe';
 import { SearchValueInputComponent } from '../search-value-input/search-value-input.component';
+import { isValidFieldValue } from '../services/query-validate';
 
 
 export function createCriteria(): SearchCriteria {
@@ -70,6 +71,14 @@ export class SearchBuilderComponent {
       );
       if (!operators.some((operator) => operator.id === criteria.operator)) {
         criteria.operator = 'equals';
+      }
+
+      const selectedField = this.fieldMap()[field] || this.multiFieldMap()[field];
+      if (!isValidFieldValue(criteria.value, selectedField)) {
+        criteria.value = '';
+      }
+      if (!isValidFieldValue(criteria.value2, selectedField)) {
+        criteria.value2 = '';
       }
     });
   }
