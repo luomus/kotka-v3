@@ -3,6 +3,7 @@
     <kui-datepicker
       [(value)]="value"
       [ariaLabel]="ariaLabel()"
+      [includeTime]="field()?.hasTime"
     ></kui-datepicker>
   }
   @case ('boolean') {

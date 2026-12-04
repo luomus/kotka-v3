@@ -1,6 +1,7 @@
 import { BuilderQuery, MultiSearchField } from '../models';
 import { SearchField, BOOLEAN_TYPES, DATE_TYPES } from '@kotka/shared/models';
 import { getOperatorsForType } from '../pipes/operators-for-field.pipe';
+import { parseIsoDateTime } from '@kotka/ui/core';
 
 export function validateBuilderQueryValues(
   query: BuilderQuery,
@@ -33,8 +34,8 @@ export function validateBuilderQueryValues(
       }
       if (
         DATE_TYPES.includes(type) &&
-        (!isValidDateValue(criteria.value) ||
-          !isValidDateValue(criteria.value2))
+        (!isValidDateValue(criteria.value, field.hasTime) ||
+          !isValidDateValue(criteria.value2, field.hasTime))
       ) {
         throw new Error(`Unsupported value for date field "${criteria.field}"`);
       }
@@ -48,6 +49,11 @@ function isValidBooleanValue(value?: string): boolean {
   return !value || ['true', 'false'].includes(value);
 }
 
-function isValidDateValue(value?: string): boolean {
-  return !value || /^\d{4}-\d{2}-\d{2}$/.test(value);
+function isValidDateValue(value?: string, hasTime?: boolean): boolean {
+  if (!value) {
+    return true;
+  }
+
+  const result = parseIsoDateTime(value);
+  return result.isValid && (hasTime || !result.time);
 }

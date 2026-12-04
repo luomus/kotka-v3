@@ -78,7 +78,7 @@ export class DatepickerComponent {
   value = model<string>('');
   placeholder = input<string>();
   ariaLabel = input<string>();
-  includeTime = input<boolean>(false);
+  includeTime = input<boolean>();
 
   displayValue = signal('');
   isInvalid = signal(false);
@@ -140,7 +140,7 @@ export class DatepickerComponent {
     this.popover().close();
   }
 
-  private applyDisplayValue(displayValue: string, includeTime: boolean) {
+  private applyDisplayValue(displayValue: string, includeTime?: boolean) {
     const parsed = parseDisplayDateTime(displayValue);
     const isValid = parsed.isValid && (includeTime || !parsed.time);
 
