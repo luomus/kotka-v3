@@ -12,9 +12,9 @@ import {
   ColumnSettings,
   DatatableLoadedData,
   DatatableSort,
+  getSortString,
 } from '@kotka/ui/datatable';
 import {
-  Document,
   IndexType,
   KotkaDocumentType,
   SearchResult,
@@ -27,6 +27,7 @@ import {
 } from '@kotka/ui/components';
 import { FormsModule } from '@angular/forms';
 import {
+  ApiClient,
   DocumentSortData,
   IteratorSearchParams,
   SearchResultIteratorService,
@@ -38,13 +39,14 @@ import { FieldDataService } from '../service/field-data.service';
 import { SpecimenLinkService } from '../service/specimen-link.service';
 import { Observable } from 'rxjs';
 import { AsyncPipe } from '@angular/common';
-import { switchMap } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { SpecimenSearchMainComponent } from '../specimen-search-main/specimen-search-main.component';
 import { SpecimenSearchHeaderComponent } from '../specimen-search-header/specimen-search-header.component';
 import { parseIdQuery, SpecimenIdSearchValue } from '@kotka/ui/search';
 import { LocalStorageService } from 'ngx-webstorage';
+import { getSpecimenSearchQuery } from '../service/specimen-search-query-utils';
 
 interface SpecimenSearchState {
   index: IndexType;
@@ -96,8 +98,12 @@ export class SpecimenSearchViewComponent {
   private router = inject(Router);
   private storage = inject(LocalStorageService);
   private userService = inject(UserService);
+  private apiClient = inject(ApiClient);
 
-  showLabelDesigner = signal(false);
+  showLabelDesigner = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('labelDesigner') === 'true')),
+    { initialValue: this.route.snapshot.queryParamMap.get('labelDesigner') === 'true' },
+  );
 
   index = signal<IndexType>('unit');
   aggregateSettings = model<AggregateSettings | undefined>(undefined);
@@ -128,11 +134,9 @@ export class SpecimenSearchViewComponent {
   searchLink: Signal<string>;
 
   fieldData: Signal<FieldData>;
-  labelDesignerData$?: Observable<Document[]>;
+  labelDesignerData$: Signal<Observable<SearchResult[]> | undefined>;
 
   private searchStateStorageKey: Signal<string>;
-
-  private activeSearchParams?: IteratorSearchParams;
 
   constructor() {
     this.fieldData = toSignal(
@@ -168,20 +172,25 @@ export class SpecimenSearchViewComponent {
       () => `specimen-search-state-${this.userService.user()?.id}`,
     );
 
-    /*effect(() => {
-      if (this.showLabelDesigner()) {
-        const searchParams = this.activeSearchParams;
-        this.labelDesignerData$ = this.apiClient.getAllDocuments(
-          KotkaDocumentType.specimen,
-          searchParams?.searchQuery,
-          1000,
-          searchParams?.sort,
-          undefined,
-        );
-      } else {
-        this.labelDesignerData$ = undefined;
+    this.labelDesignerData$ = computed(() => {
+      const columns = this.fieldData().columns;
+      if (!this.showLabelDesigner() || !columns) {
+        return undefined;
       }
-    });*/
+
+      return this.apiClient.searchAllDocuments(
+        KotkaDocumentType.specimen,
+        this.index(),
+        getSpecimenSearchQuery(
+          this.filters(),
+          this.idSearchValue(),
+          this.textSearchQuery(),
+        ),
+        1000,
+        getSortString(columns, this.sortModel().concat(this.extraSortModel)),
+        undefined,
+      );
+    });
 
     effect(() => {
       const state: SpecimenSearchState = {
@@ -217,12 +226,18 @@ export class SpecimenSearchViewComponent {
         }
       : undefined;
 
-    this.activeSearchParams = searchParams;
-
     this.searchResultIteratorService.setSearchParams(
       KotkaDocumentType.specimen,
       searchParams,
     );
+  }
+
+  openLabelDesigner() {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { labelDesigner: 'true' },
+      queryParamsHandling: 'merge',
+    });
   }
 
   onIndexChange() {
@@ -236,7 +251,7 @@ export class SpecimenSearchViewComponent {
 
   private initState() {
     const queryParams = this.route.snapshot.queryParams;
-    const hasQueryParams = Object.keys(queryParams).length > 0;
+    const hasQueryParams = Object.keys(queryParams).some((key) => key !== 'labelDesigner');
 
     if (hasQueryParams) {
       this.applyQueryParamsToState(queryParams);
@@ -278,7 +293,9 @@ export class SpecimenSearchViewComponent {
 
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: {},
+      queryParams: this.route.snapshot.queryParams['labelDesigner'] != null
+        ? { labelDesigner: this.route.snapshot.queryParams['labelDesigner'] }
+        : {},
       replaceUrl: true,
     });
   }

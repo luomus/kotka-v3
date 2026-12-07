@@ -7,7 +7,6 @@ import {
   SpecimenLabelDesignerService,
   vertebrate,
 } from '@kotka/ui/label-designer';
-import { globals } from '../../../environments/globals';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { UserService } from '@kotka/ui/core';
 import { map, shareReplay, startWith, switchMap } from 'rxjs/operators';
@@ -15,6 +14,7 @@ import { SpinnerComponent } from '@kotka/ui/components';
 import { combineLatest, Observable, of } from 'rxjs';
 import { AsyncPipe } from '@angular/common';
 import { ILabelData, ILabelField } from '@luomus/label-designer';
+import { SearchField, SearchResult } from '@kotka/shared/models';
 
 interface LabelDataResult {
   value?: ILabelData[];
@@ -59,7 +59,8 @@ export class SpecimenLabelDesignerComponent {
   private userService = inject(UserService);
   private labelDesignerService = inject(SpecimenLabelDesignerService);
 
-  documents = input<any[]>();
+  fields = input.required<SearchField[]>();
+  data = input<SearchResult[]>();
 
   allFields$: Observable<ILabelField[]>;
   labelData$: Observable<LabelDataResult>;
@@ -75,17 +76,18 @@ export class SpecimenLabelDesignerComponent {
   templates = [fungi, insectaDet, vertebrate, botanical];
 
   constructor() {
-    this.allFields$ = this.labelDesignerService
-      .getAllFields(globals.specimenFormId)
-      .pipe(shareReplay(1));
+    this.allFields$ = toObservable(this.fields).pipe(
+      map((fields) => this.labelDesignerService.getAllFields(fields)),
+      shareReplay(1),
+    );
 
     this.labelData$ = combineLatest([
       this.allFields$,
-      toObservable(this.documents),
+      toObservable(this.data),
     ]).pipe(
-      switchMap(([fields, docs]) => {
-        if (fields && docs) {
-          return this.labelDesignerService.getData(fields, docs).pipe(
+      switchMap(([fields, data]) => {
+        if (fields && data) {
+          return this.labelDesignerService.getData(fields, data).pipe(
             map((data) => ({ value: data, loading: false })),
             startWith({ loading: true }),
           );

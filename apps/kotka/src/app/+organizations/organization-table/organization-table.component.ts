@@ -3,7 +3,7 @@ import {
   DatatableColumn,
   DatatableFilter,
   DocumentDatatableComponent,
-  DocumentDatatableDataService,
+  getSearchQueryForMultiColumnTextSearch,
   getAutocompleteColumnOptions,
   getBooleanColumnOptions,
   getDateColumnOptions, getUriColumnOptions,
@@ -117,7 +117,6 @@ export class OrganizationTableComponent implements OnInit, OnDestroy {
   private nameFilterChangedSubject = new Subject<void>();
   private updateSearchQuerySub?: Subscription;
 
-  private dataService = inject(DocumentDatatableDataService);
   private cdr = inject(ChangeDetectorRef);
 
   constructor() {
@@ -141,7 +140,7 @@ export class OrganizationTableComponent implements OnInit, OnDestroy {
       .pipe(debounceTime(500))
       .subscribe(() => {
         this.searchQuery =
-          this.dataService.getSearchQueryForMultiColumnTextSearch(
+          getSearchQueryForMultiColumnTextSearch(
             this.allNameFields,
             this.nameFilterText,
           );

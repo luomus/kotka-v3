@@ -1,17 +1,12 @@
-type DatePieces = {
-  day: number;
-  month: number;
-  year: number;
-};
+import { isoDateToDateStruct } from '@kotka/ui/core';
 
 export function formatDate(
   dateBegin: string | undefined,
   dateEnd: string | undefined,
-  monthType: 'roman' | 'abbr' = 'roman',
-  dateFormat: 'finnish' = 'finnish',
+  monthType: 'roman' | 'abbr' = 'roman'
 ): string {
-  const start = extractDatePieces(dateBegin, dateFormat);
-  const end = extractDatePieces(dateEnd, dateFormat);
+  const start = isoDateToDateStruct(dateBegin);
+  const end = isoDateToDateStruct(dateEnd);
 
   if (!start) {
     return '';
@@ -50,28 +45,6 @@ export function formatDate(
   } else {
     return `${start.day}.${startMonthLabel}.${start.year}-${end.day}.${endMonthLabel}.${end.year}`;
   }
-}
-
-function extractDatePieces(
-  date: string | undefined,
-  format: 'finnish' = 'finnish',
-): DatePieces | undefined {
-  if (!date) {
-    return undefined;
-  }
-
-  if (format === 'finnish') {
-    const parts = date.split('.');
-    if (parts.length >= 3) {
-      const day = parseInt(parts[0], 10);
-      const month = parseInt(parts[1], 10);
-      const year = parseInt(parts[2], 10);
-
-      return { day, month, year };
-    }
-  }
-
-  return undefined;
 }
 
 function monthToLabel(month: number, type: 'roman' | 'abbr'): string {

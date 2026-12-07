@@ -31,6 +31,10 @@ export function visibleDateToDateStruct(value: string | null | undefined): NgbDa
   return parseDateStruct((value ?? '').trim(), 'finnish');
 }
 
+export function isoDateToDateStruct(value: string | null | undefined): NgbDateStruct | null {
+  return parseDateStruct((value ?? '').trim(), 'iso');
+}
+
 export function dateToDateStruct(value: Date | null | undefined): NgbDateStruct | null {
   return value
     ? {

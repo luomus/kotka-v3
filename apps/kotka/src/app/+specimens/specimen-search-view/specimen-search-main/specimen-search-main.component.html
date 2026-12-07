@@ -60,6 +60,13 @@
         (loadData)="onDataLoad($event)"
         (invalidQueryError)="onInvalidQueryError()"
       >
+        <button
+          datatableToolbarAction
+          class="btn btn-secondary datatable-toolbar-btn"
+          (click)="printLabels.emit()"
+        >
+          <i class="fa fa-label"></i> Print labels
+        </button>
       </kui-document-datatable>
     }
   </div>

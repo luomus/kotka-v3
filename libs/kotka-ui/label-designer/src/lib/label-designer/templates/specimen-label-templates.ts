@@ -122,7 +122,7 @@ export const fungi: PresetSetup = {
         y: 11,
         fields: [
           {
-            field: 'uri',
+            field: 'documentURI',
             content: 'http://tun.fi/ID',
             label: 'URI - QRCode',
             type: FieldType.qrCode,
@@ -136,13 +136,13 @@ export const fungi: PresetSetup = {
         x: 0,
         fields: [
           {
-            field: 'collectionID',
+            field: 'collection',
             label: 'Collection',
             separator: '<br>',
             _menuOpen: true,
           },
           {
-            field: 'uri',
+            field: 'documentURI',
             label: 'URI',
             type: FieldType.id,
             prefix: 'Specimen ID ',
@@ -152,7 +152,7 @@ export const fungi: PresetSetup = {
             _menuOpen: true,
           },
           {
-            field: 'originalCatalogueNumber',
+            field: 'originalSpecimenID',
             label: 'Original catalogue number',
             prefix: 'Original catalogue number: ',
             _menuOpen: true,
@@ -263,21 +263,8 @@ export const fungi: PresetSetup = {
             style: {},
           },
           {
-            field: 'system',
+            field: 'coordinateSystem',
             label: 'CoordinateSystem',
-            valueMap: {
-              'MY.coordinateSystemYkj': 'Uniform grid (YKJ)',
-              'MY.coordinateSystemWgs84': 'WGS84 and ETRS89, decimal degrees',
-              'MY.coordinateSystemWgs84dms':
-                'WGS84 or ETRS89, degrees minutes (seconds)',
-              'MY.coordinateSystemKkj':
-                'KKJ astekoord. = Finnish KKJ decimal (NOT PREFERRED)',
-              'MY.coordinateSystemEtrs-tm35fin': 'ETRS-TM35FIN grid',
-              'MY.coordinateSystemDd':
-                'Decimal degrees with unknown system (NOT PREFERRED)',
-              'MY.coordinateSystemDms':
-                'Degrees minutes seconds, with unknown system (NOT PREF.)',
-            },
             prefix: '(',
             _menuOpen: true,
             suffix: ')',
@@ -338,7 +325,7 @@ export const fungi: PresetSetup = {
     ],
     backSideLabelItems: [],
     valueMap: {
-      system: { 'WGS84 and ETRS89, decimal degrees': 'WGS84' },
+      coordinateSystem: { 'WGS84 and ETRS89, decimal degrees': 'WGS84' },
     },
   },
 };
@@ -373,7 +360,7 @@ export const insectaDet: PresetSetup = {
         y: 0,
         fields: [
           {
-            field: 'uri',
+            field: 'documentURI',
             content: 'http://tun.fi/ID',
             label: 'URI - QRCode',
             type: FieldType.qrCode,
@@ -417,16 +404,6 @@ export const insectaDet: PresetSetup = {
           {
             field: 'sex',
             label: 'sex',
-            valueMap: {
-              'MY.sexM': 'M - Male',
-              'MY.sexF': 'F - Female',
-              'MY.sexW': 'W - Worker',
-              'MY.sexU': 'U - Unknown',
-              'MY.sexN': 'N - Not applicable',
-              'MY.sexX': 'X - Gynandromorph',
-              'MY.sexE': 'E - multiple',
-              'MY.sexC': 'C - Conflicting',
-            },
             separator: '<br>',
             separatorAlways: true,
             _menuOpen: true,
@@ -485,7 +462,7 @@ export const vertebrate: PresetSetup = {
         y: 1,
         fields: [
           {
-            field: 'uri',
+            field: 'documentURI',
             content: 'http://tun.fi/ID',
             label: 'URI - QRCode',
             type: FieldType.qrCode,
@@ -504,7 +481,7 @@ export const vertebrate: PresetSetup = {
         y: 1,
         fields: [
           {
-            field: 'uri',
+            field: 'documentURI',
             content: 'http://tun.fi/ID',
             label: 'URI',
             type: FieldType.id,
@@ -518,7 +495,7 @@ export const vertebrate: PresetSetup = {
         x: 1,
         fields: [
           {
-            field: 'originalCatalogueNumber',
+            field: 'originalSpecimenID',
             label: 'Original catalogue number',
           },
         ],
@@ -552,16 +529,6 @@ export const vertebrate: PresetSetup = {
           {
             field: 'sex',
             label: 'sex',
-            valueMap: {
-              'MY.sexM': 'M - Male',
-              'MY.sexF': 'F - Female',
-              'MY.sexW': 'W - Worker',
-              'MY.sexU': 'U - Unknown',
-              'MY.sexN': 'N - Not applicable',
-              'MY.sexX': 'X - Gynandromorph',
-              'MY.sexE': 'E - multiple',
-              'MY.sexC': 'C - Conflicting',
-            },
             separator: ' ',
             _menuOpen: true,
           },
@@ -656,7 +623,7 @@ export const botanical: PresetSetup = {
         y: 0,
         fields: [
           {
-            field: 'uri',
+            field: 'documentURI',
             content: 'http://tun.fi/ID',
             label: 'URI - QRCode',
             type: FieldType.qrCode,
@@ -675,7 +642,7 @@ export const botanical: PresetSetup = {
         y: 56,
         fields: [
           {
-            field: 'uri',
+            field: 'documentURI',
             content: 'http://tun.fi/ID',
             label: 'URI',
             type: FieldType.id,
@@ -773,19 +740,6 @@ export const botanical: PresetSetup = {
           {
             field: 'system',
             label: 'CoordinateSystem',
-            valueMap: {
-              'MY.coordinateSystemYkj': 'Uniform grid (YKJ)',
-              'MY.coordinateSystemWgs84': 'WGS84 and ETRS89, decimal degrees',
-              'MY.coordinateSystemWgs84dms':
-                'WGS84 or ETRS89, degrees minutes (seconds)',
-              'MY.coordinateSystemKkj':
-                'KKJ astekoord. = Finnish KKJ decimal (NOT PREFERRED)',
-              'MY.coordinateSystemEtrs-tm35fin': 'ETRS-TM35FIN grid',
-              'MY.coordinateSystemDd':
-                'Decimal degrees with unknown system (NOT PREFERRED)',
-              'MY.coordinateSystemDms':
-                'Degrees minutes seconds, with unknown system (NOT PREF.)',
-            },
             prefix: 'Coordinates&nbsp;(',
             suffix: ')',
             separator: ' ',

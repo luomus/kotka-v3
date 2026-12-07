@@ -68,7 +68,10 @@ export class ApiClient {
     type: T,
     data: KotkaDocument<T>,
   ): Observable<KotkaDocument<T>> {
-    return this.httpClient.post<KotkaDocument<T>>(`${path}${encodeURIComponent(type)}`, data);
+    return this.httpClient.post<KotkaDocument<T>>(
+      `${path}${encodeURIComponent(type)}`,
+      data,
+    );
   }
 
   updateDocument<T extends KotkaDocumentType>(
@@ -125,7 +128,10 @@ export class ApiClient {
         { params },
       );
     } else {
-      return this.httpClient.get<ListResponse<Y>>(`${path}${encodeURIComponent(type)}`, { params });
+      return this.httpClient.get<ListResponse<Y>>(
+        `${path}${encodeURIComponent(type)}`,
+        { params },
+      );
     }
   }
 
@@ -191,15 +197,17 @@ export class ApiClient {
     searchQuery?: string | ElasticsearchQuery,
     pageSize = 100,
     sort?: string,
-    fields?: X
+    fields?: X,
   ): Observable<Y[]> {
-    return this.getAllDocumentsRecursively(
-      type,
-      searchQuery,
-      1,
-      pageSize,
-      sort,
-      fields
+    return this.getAllPages((page) =>
+      this.getDocumentList<T, X, Y>(
+        type,
+        searchQuery,
+        page,
+        pageSize,
+        sort,
+        fields,
+      ),
     );
   }
 
@@ -217,7 +225,7 @@ export class ApiClient {
     pageSize = 100,
     sort?: string,
     fields?: X,
-    aggregateBy?: AggregateBy[]
+    aggregateBy?: AggregateBy[],
   ): Observable<SearchResponse<Y>> {
     let params = new HttpParams().set('page', page).set('page_size', pageSize);
     if (sort) {
@@ -235,32 +243,72 @@ export class ApiClient {
 
     searchQuery = this.addAggregationsToSearchQuery(searchQuery, aggregateBy);
 
-    return this.httpClient.post<RawSearchResponse<Y>>(
-      `${path}${encodeURIComponent(type)}/${encodeURIComponent(index)}/_search`,
-      searchQuery,
-      { params },
-    ).pipe(
-      map(response => {
-        const { aggregations, ...rest } = response;
-        return {
-          ...rest,
-          aggregates: this.convertAggregations(aggregations, aggregateBy),
-        };
-      }),
+    return this.httpClient
+      .post<
+        RawSearchResponse<Y>
+      >(`${path}${encodeURIComponent(type)}/${encodeURIComponent(index)}/_search`, searchQuery, { params })
+      .pipe(
+        map((response) => {
+          const { aggregations, ...rest } = response;
+          return {
+            ...rest,
+            aggregates: this.convertAggregations(aggregations, aggregateBy),
+          };
+        }),
+      );
+  }
+
+  searchAllDocuments<
+    T extends IndexType,
+    X extends string[] | undefined = undefined,
+    Y extends X extends string[]
+      ? Partial<SearchResult<T>>
+      : SearchResult<T> = SearchResult<T>,
+  >(
+    type: KotkaDocumentType.specimen,
+    index: T,
+    searchQuery?: string | ElasticsearchQuery,
+    pageSize = 100,
+    sort?: string,
+    fields?: X,
+  ): Observable<Y[]> {
+    return this.getAllPages((page) =>
+      this.searchDocuments<T, X, Y>(
+        type,
+        index,
+        searchQuery,
+        page,
+        pageSize,
+        sort,
+        fields,
+      ),
     );
   }
 
-  getSearchFields(type: KotkaDocumentType.specimen, index: IndexType): Observable<SearchField[]> {
-    return this.httpClient.get<SearchField[]>(`${path}${encodeURIComponent(type)}/${encodeURIComponent(index)}/fields`);
+  getSearchFields(
+    type: KotkaDocumentType.specimen,
+    index: IndexType,
+  ): Observable<SearchField[]> {
+    return this.httpClient.get<SearchField[]>(
+      `${path}${encodeURIComponent(type)}/${encodeURIComponent(index)}/fields`,
+    );
   }
 
-  getSearchAutocomplete(type: KotkaDocumentType.specimen, field: string, query: string, limit?: number): Observable<string[]> {
+  getSearchAutocomplete(
+    type: KotkaDocumentType.specimen,
+    field: string,
+    query: string,
+    limit?: number,
+  ): Observable<string[]> {
     let params = new HttpParams().set('field', field).set('q', query);
     if (limit) {
       params = params.set('limit', limit);
     }
 
-    return this.httpClient.get<string[]>(`${path}${encodeURIComponent(type)}/autocomplete`, { params });
+    return this.httpClient.get<string[]>(
+      `${path}${encodeURIComponent(type)}/autocomplete`,
+      { params },
+    );
   }
 
   getDocumentVersionList(
@@ -289,9 +337,9 @@ export class ApiClient {
     version2: number,
   ): Observable<KotkaVersionDifferenceObject<KotkaDocument<T>>> {
     return this.httpClient
-      .get<KotkaVersionDifference<KotkaDocument<T>>>(
-        `${path}${encodeURIComponent(type)}/${encodeURIComponent(id)}/_ver/${encodeURIComponent(version1)}/diff/${encodeURIComponent(version2)}`
-      )
+      .get<
+        KotkaVersionDifference<KotkaDocument<T>>
+      >(`${path}${encodeURIComponent(type)}/${encodeURIComponent(id)}/_ver/${encodeURIComponent(version1)}/diff/${encodeURIComponent(version2)}`)
       .pipe(map((data) => this.convertVersionDifferenceFormat(data)));
   }
 
@@ -321,11 +369,15 @@ export class ApiClient {
   }
 
   getSpecimenRange(range: string): Observable<RangeResult> {
-    return this.httpClient.get<RangeResult>(`${path}specimen/range/${encodeURIComponent(range)}`);
+    return this.httpClient.get<RangeResult>(
+      `${path}specimen/range/${encodeURIComponent(range)}`,
+    );
   }
 
   getCollection(id: string): Observable<Collection> {
-    return this.httpClient.get<Collection>(`${path}collection/${encodeURIComponent(id)}`);
+    return this.httpClient.get<Collection>(
+      `${path}collection/${encodeURIComponent(id)}`,
+    );
   }
 
   getCollections(ids: string[]): Observable<Collection[]> {
@@ -344,11 +396,15 @@ export class ApiClient {
   }
 
   getPerson(id: string): Observable<Person> {
-    return this.httpClient.get<Person>(`${lajiApiPath}person/by-id/${encodeURIComponent(id)}`);
+    return this.httpClient.get<Person>(
+      `${lajiApiPath}person/by-id/${encodeURIComponent(id)}`,
+    );
   }
 
   getMedia<T extends MediaType>(type: T, id: string): Observable<Media<T>> {
-    return this.httpClient.get<Media<T>>(`${path}media/${encodeURIComponent(type)}/${encodeURIComponent(id)}`);
+    return this.httpClient.get<Media<T>>(
+      `${path}media/${encodeURIComponent(type)}/${encodeURIComponent(id)}`,
+    );
   }
 
   getMediaByIds<T extends MediaType>(
@@ -400,10 +456,13 @@ export class ApiClient {
     );
   }
 
-  private addAggregationsToSearchQuery(searchQuery: ElasticsearchQuery, aggregateBy?: AggregateBy[]): ElasticsearchQuery {
+  private addAggregationsToSearchQuery(
+    searchQuery: ElasticsearchQuery,
+    aggregateBy?: AggregateBy[],
+  ): ElasticsearchQuery {
     if (aggregateBy && aggregateBy.length > 0) {
       const aggs: Aggs = {};
-      aggregateBy.forEach(item => {
+      aggregateBy.forEach((item) => {
         const { field, aggregateField = field, aggregateSize = 10 } = item;
 
         aggs[field] = {
@@ -415,8 +474,8 @@ export class ApiClient {
         aggs[`${field}_count`] = {
           cardinality: {
             field: aggregateField,
-            precision_threshold: COUNT_PRECISION_THRESHOLD
-          }
+            precision_threshold: COUNT_PRECISION_THRESHOLD,
+          },
         };
       });
 
@@ -434,7 +493,7 @@ export class ApiClient {
       return [];
     }
 
-    return aggregateBy.map(item => {
+    return aggregateBy.map((item) => {
       const field = item.field;
       const count = aggregations[`${field}_count`]?.value || 0;
 
@@ -442,7 +501,7 @@ export class ApiClient {
         field,
         count,
         countUnprecise: count > COUNT_PRECISION_THRESHOLD,
-        values: (aggregations[field]?.buckets || []).map(bucket => ({
+        values: (aggregations[field]?.buckets || []).map((bucket) => ({
           value: bucket.key,
           docCount: bucket.doc_count,
         })),
@@ -519,45 +578,22 @@ export class ApiClient {
     };
   }
 
-  private getAllDocumentsRecursively<
-    T extends KotkaDocumentType,
-    X extends string[] | undefined = undefined,
-    Y extends X extends string[]
-      ? Partial<KotkaDocument<T>>
-      : KotkaDocument<T> = KotkaDocument<T>,
-  >(
-    type: T,
-    searchQuery?: string | ElasticsearchQuery,
+  private getAllPages<T>(
+    fetchPage: (
+      page: number,
+    ) => Observable<Pick<ListResponse<T>, 'member' | 'lastPage'>>,
     page = 1,
-    pageSize = 100,
-    sort?: string,
-    fields?: X,
-    results: Y[] = [],
-  ): Observable<Y[]> {
-    return this.getDocumentList<T, X, Y>(
-      type,
-      searchQuery,
-      page,
-      pageSize,
-      sort,
-      fields,
-    ).pipe(
+    results: T[] = [],
+  ): Observable<T[]> {
+    return fetchPage(page).pipe(
       switchMap((result) => {
-        results = results.concat(result.member);
+        const allResults = results.concat(result.member);
 
         if (page < result.lastPage) {
-          return this.getAllDocumentsRecursively(
-            type,
-            searchQuery,
-            page + 1,
-            pageSize,
-            sort,
-            fields,
-            results,
-          );
+          return this.getAllPages(fetchPage, page + 1, allResults);
         }
 
-        return of(results);
+        return of(allResults);
       }),
     );
   }

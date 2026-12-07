@@ -16,5 +16,8 @@
     [defaultFilterModel]="defaultFilterModel()"
     [defaultSortModel]="defaultSortModel()"
   >
+    <ng-container datatableToolbarAction>
+      <ng-content select="[datatableToolbarAction]"></ng-content>
+    </ng-container>
   </kui-datatable>
 }

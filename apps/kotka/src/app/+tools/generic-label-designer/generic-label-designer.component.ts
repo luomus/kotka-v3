@@ -8,17 +8,18 @@ import {
   vertebrate,
   SpecimenLabelDesignerService,
 } from '@kotka/ui/label-designer';
-import { globals } from '../../../environments/globals';
-import { UserService } from '@kotka/ui/core';
+import { ApiClient, UserService } from '@kotka/ui/core';
+import { KotkaDocumentType } from '@kotka/shared/models';
 import { AsyncPipe } from '@angular/common';
 import { SpinnerComponent } from '@kotka/ui/components';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'kotka-generic-label-designer',
   template: `
-    @if (allFields | async; as allFields) {
+    @if (fields$ | async; as fields) {
       <kui-label-designer
-        [defaultAvailableFields]="allFields"
+        [defaultAvailableFields]="fields"
         [setupStorageKey]="setupStorageKey()"
         [columnMapStorageKey]="colMapStorageKey()"
         [templates]="templates"
@@ -41,14 +42,19 @@ import { SpinnerComponent } from '@kotka/ui/components';
 export class GenericLabelDesignerComponent {
   private userService = inject(UserService);
   private labelDesignerService = inject(SpecimenLabelDesignerService);
+  private apiClient = inject(ApiClient);
 
-  allFields = this.labelDesignerService.getAllFields(globals.specimenFormId);
+  fields$ = this.apiClient.getSearchFields(KotkaDocumentType.specimen, 'unit').pipe(
+    map((fields) => (
+      this.labelDesignerService.getAllFields(fields)
+    )),
+  );
 
   setupStorageKey = computed(() =>
     `ld-generic-setup-${this.userService.user()?.id}`
   );
   colMapStorageKey = computed(() =>
-    `ld-generic-col-map-${this.userService.user()?.id}`
+    `ld-col-map-${this.userService.user()?.id}`
   );
 
   templates = [genericLabel, fungi, insectaDet, vertebrate, botanical];

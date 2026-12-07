@@ -84,6 +84,7 @@ export class SpecimenSearchMainComponent implements OnDestroy {
 
   loadData =
     output<DatatableLoadedData<KotkaDocumentType.specimen, IndexType>>();
+  printLabels = output<void>();
 
   searchQuery: Signal<string | ElasticsearchQuery>;
   aggregateBy: Signal<AggregateBy[]>;

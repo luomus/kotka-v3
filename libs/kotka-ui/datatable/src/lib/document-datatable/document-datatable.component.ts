@@ -10,6 +10,7 @@ import {
 } from '../models/models';
 import { DatatableComponent } from '../datatable/datatable.component';
 import { DatatableRow, DocumentDatatableDataService } from '../services/document-datatable-data.service';
+import { getSearchParams } from '../services/document-datatable-data-utils';
 import {
   ElasticsearchQuery,
   IndexType,
@@ -117,7 +118,7 @@ export class DocumentDatatableComponent<
           return;
         }
 
-        const searchParams = this.dataService.getSearchParams(
+        const searchParams = getSearchParams(
           columns,
           params.startRow,
           params.endRow,

@@ -6,6 +6,7 @@
     [dataTypeNamePlural]="dataTypeNamePlural()"
   ></kui-total-count>
   <div class="datatable-buttons ms-auto">
+    <ng-content select="[datatableToolbarAction]"></ng-content>
     @if (enableFileExport()) {
       <button
         class="btn btn-secondary"

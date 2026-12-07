@@ -23,12 +23,14 @@
       [maxAggregateSize]="maxAggregateSize"
       [extraSortModel]="extraSortModel"
       (loadData)="onDataLoad($event)"
+      (printLabels)="openLabelDesigner()"
     ></kotka-specimen-search-main>
   </kui-main-content>
 } @else {
-  @if (labelDesignerData$ | async; as labelDesignerData) {
+  @if (labelDesignerData$() | async; as labelDesignerData) {
     <kotka-specimen-label-designer
-      [documents]="labelDesignerData"
+      [fields]="fieldData().fields ?? []"
+      [data]="labelDesignerData"
     ></kotka-specimen-label-designer>
   } @else {
     <kui-spinner></kui-spinner>
