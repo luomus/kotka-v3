@@ -52,3 +52,21 @@ Generate angular library
 ```
 npx nx g @nx/angular:library --directory libs/kotka-ui/label-designer --name ui-label-designer --prefix kui --importPath @kotka/ui/label-designer
 ```
+
+## Developing label-designer with Kotka
+
+The label-designer library is developed in the [laji repository](https://github.com/luomus/laji). You can link its local build into Kotka following these steps:
+
+1. Install the dependencies in both repositories.
+2. In the laji repository, build the library in watch mode and leave it running:
+   ```sh
+   npm run build:label-designer:watch
+   ```
+3. In this repository, link the local build of the library:
+   ```sh
+   npm link --no-save /path/to/laji/dist/label-designer
+   ```
+4. Start Kotka in local development mode (only the frontend runs locally, backend services will be started with docker compose):
+   ```sh
+   npm run start:local
+   ```

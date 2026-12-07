@@ -5,6 +5,8 @@
   "scripts": {
     "ng": "nx",
     "start": "nx serve",
+    "start:kotka:local": "nx serve kotka --proxyConfig=apps/kotka/proxy.local.conf.json",
+    "start:local": "bash tools/scripts/run-kotka-local.sh",
     "build": "nx build",
     "test": "nx test",
     "test:all": "nx run-many --target=test",
@@ -64,6 +66,7 @@
     "form-data": "^4.0.3",
     "ioredis": "^5.6.1",
     "jsonpath-plus": "^10.3.0",
+    "jszip": "^3.10.2",
     "lodash": "^4.17.21",
     "nestjs-console": "^10.0.0",
     "ngx-quicklink": "^0.4.8",
