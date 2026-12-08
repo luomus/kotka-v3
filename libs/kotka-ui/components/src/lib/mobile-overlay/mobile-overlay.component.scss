@@ -1,0 +1,72 @@
+@use "sass:map";
+@import "styles/bootstrap";
+
+@include media-breakpoint-up(md) {
+  :host(.fill-height) .mobile-overlay {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+
+@include media-breakpoint-down(md) {
+  .mobile-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: $zindex-offcanvas;
+    display: flex;
+    flex-direction: column;
+    gap: map.get($spacers, 3);
+    overflow-y: auto;
+    padding: 0 $spacer;
+    background-color: $gray-100;
+    transition:
+      opacity 300ms ease,
+      transform 300ms ease;
+  }
+
+  .mobile-overlay.mobile-collapsed {
+    display: none;
+  }
+
+  @starting-style {
+    .mobile-overlay:not(.mobile-collapsed) {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  .mobile-overlay-header,
+  .mobile-overlay-footer {
+    position: sticky;
+    z-index: 2;
+    flex-shrink: 0;
+    margin: 0 (-$spacer);
+    background-color: inherit;
+    padding: map.get($spacers, 3) $spacer;
+  }
+
+  .mobile-overlay-header {
+    top: 0;
+    border-bottom: $border-width solid $border-color;
+  }
+
+  .mobile-overlay-footer {
+    bottom: 0;
+    margin-top: auto;
+    padding-bottom: calc(#{map.get($spacers, 3)} + env(safe-area-inset-bottom));
+    border-top: $border-width solid $border-color;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-overlay,
+    .mobile-overlay.mobile-collapsed {
+      transition: none;
+    }
+  }
+}

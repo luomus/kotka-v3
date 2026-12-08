@@ -1,14 +1,14 @@
-<div class="d-flex flex-wrap mb-1">
+<div class="datatable-toolbar d-flex flex-wrap mb-1">
   <kui-total-count
     class="align-self-end"
     [value]="totalCount()"
     [dataTypeName]="dataTypeName()"
     [dataTypeNamePlural]="dataTypeNamePlural()"
   ></kui-total-count>
-  <div class="ms-auto">
+  <div class="datatable-buttons ms-auto">
     @if (enableFileExport()) {
       <button
-        class="btn btn-secondary position-relative"
+        class="btn btn-secondary"
         (click)="exportData()"
         [disabled]="loading() || exportLoading()"
         data-cy="export-data"

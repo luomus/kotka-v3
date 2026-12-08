@@ -1,7 +1,14 @@
-@use "sass:map";
-@import "../../../../../../../styles/bootstrap";
+@import "styles/bootstrap";
 
 :host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+kui-mobile-overlay,
+.filters-content {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -15,7 +22,9 @@ kotka-aggregations {
   overflow-y: auto;
 }
 
-.filters-label {
-  font-weight: $font-weight-semibold;
-  margin-bottom: map.get($spacers, 1);
+@include media-breakpoint-down(md) {
+  .filters-content {
+    flex: 0 0 auto;
+    min-height: auto;
+  }
 }

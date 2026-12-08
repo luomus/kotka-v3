@@ -1,6 +1,7 @@
 import { BuilderQuery, MultiSearchField } from '../models';
 import { SearchField, BOOLEAN_TYPES, DATE_TYPES } from '@kotka/shared/models';
 import { getOperatorsForType } from '../pipes/operators-for-field.pipe';
+import { parseIsoDateTime } from '@kotka/ui/core';
 
 export function validateBuilderQueryValues(
   query: BuilderQuery,
@@ -21,22 +22,13 @@ export function validateBuilderQueryValues(
         );
       }
 
-      const type = field?.type;
       if (
-        BOOLEAN_TYPES.includes(type) &&
-        (!isValidBooleanValue(criteria.value) ||
-          !isValidBooleanValue(criteria.value2))
+        !isValidFieldValue(criteria.value, field) ||
+        !isValidFieldValue(criteria.value2, field)
       ) {
         throw new Error(
-          `Unsupported value for boolean field "${criteria.field}"`,
+          `Unsupported value for field "${criteria.field}"`,
         );
-      }
-      if (
-        DATE_TYPES.includes(type) &&
-        (!isValidDateValue(criteria.value) ||
-          !isValidDateValue(criteria.value2))
-      ) {
-        throw new Error(`Unsupported value for date field "${criteria.field}"`);
       }
     });
   });
@@ -44,10 +36,31 @@ export function validateBuilderQueryValues(
   return query;
 }
 
+export function isValidFieldValue(
+  value: string | undefined,
+  field?: SearchField | MultiSearchField,
+): boolean {
+  if (!field) {
+    return true;
+  }
+  if (BOOLEAN_TYPES.includes(field.type)) {
+    return isValidBooleanValue(value);
+  }
+  if (DATE_TYPES.includes(field.type)) {
+    return isValidDateValue(value, field.hasTime);
+  }
+  return true;
+}
+
 function isValidBooleanValue(value?: string): boolean {
   return !value || ['true', 'false'].includes(value);
 }
 
-function isValidDateValue(value?: string): boolean {
-  return !value || /^\d{4}-\d{2}-\d{2}$/.test(value);
+function isValidDateValue(value?: string, hasTime?: boolean): boolean {
+  if (!value) {
+    return true;
+  }
+
+  const result = parseIsoDateTime(value);
+  return result.isValid && (hasTime || !result.time);
 }

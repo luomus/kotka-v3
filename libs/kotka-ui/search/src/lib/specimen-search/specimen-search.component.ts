@@ -9,7 +9,8 @@ import {
   signal, viewChild,
 } from '@angular/core';
 import { SearchField } from '@kotka/shared/models';
-import { SearchComponent } from '../search/search.component';
+import { SearchEditorComponent } from '../search-editor/search-editor.component';
+import { SearchActionsComponent } from '../search-actions/search-actions.component';
 import { IdSearchComponent } from '../id-search/id-search.component';
 import {
   SpecimenBuilderQuery,
@@ -23,7 +24,11 @@ import { parseIdQuery } from '../services/specimen-id-query';
 
 @Component({
   selector: 'kui-specimen-search',
-  imports: [SearchComponent, IdSearchComponent],
+  imports: [
+    SearchEditorComponent,
+    SearchActionsComponent,
+    IdSearchComponent,
+  ],
   templateUrl: './specimen-search.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -31,11 +36,16 @@ export class SpecimenSearchComponent {
   private userService = inject(UserService);
 
   fields = input<SearchField[] | undefined>(undefined);
+  panelId = input('specimen-search-query');
 
   searchQuery = model<string>('');
   idSearchText = model<string>('');
 
   idSearchTextParseError = signal<string>('');
+
+  mobileBadge = computed(() =>
+    this.searchQuery() || this.idSearchText() ? 'active' : '',
+  );
 
   search = output<SpecimenSearchQuery>();
   clear = output<SpecimenSearchQuery>();
@@ -68,7 +78,7 @@ export class SpecimenSearchComponent {
             field: 'collection',
             operator: 'equals',
             value: '',
-          }
+          },
         ],
         joinOperator: 'AND',
       },
@@ -76,9 +86,50 @@ export class SpecimenSearchComponent {
     joinOperator: 'AND',
   };
 
-  private userName = computed(() => (this.userService.formatUserName(this.userService.user()?.fullName)));
+  private userName = computed(() =>
+    this.userService.formatUserName(this.userService.user()?.fullName),
+  );
 
-  private searchComponent = viewChild.required(SearchComponent);
+  private searchEditor = viewChild.required(SearchEditorComponent);
+
+  onSearchClick() {
+    const searchQuery = this.searchEditor().getActiveSearchQuery();
+
+    this.idSearchTextParseError.set('');
+
+    let idSearchQuery: SpecimenIdQuery;
+    try {
+      idSearchQuery = parseIdQuery(this.idSearchText());
+    } catch (e: any) {
+      this.idSearchTextParseError.set(e?.message || 'Failed to parse ID query');
+      return;
+    }
+
+    this.search.emit({
+      idSearchValue: {
+        text: this.idSearchText(),
+        query: idSearchQuery,
+      },
+      textSearchQuery: searchQuery,
+    });
+
+    this.searchEditor().closeMobileOverlay();
+  }
+
+  onClearClick() {
+    this.searchEditor().clear();
+
+    this.idSearchText.set('');
+    this.idSearchTextParseError.set('');
+
+    this.clear.emit({
+      idSearchValue: {
+        text: this.idSearchText(),
+        query: parseIdQuery(this.idSearchText()),
+      },
+      textSearchQuery: '',
+    });
+  }
 
   onMyNewSpecimensClick() {
     const newQuery: SpecimenBuilderQuery = {
@@ -106,41 +157,8 @@ export class SpecimenSearchComponent {
 
     this.idSearchText.set('');
     this.searchQuery.set(newSearchQuery);
-    this.searchComponent().setSearchQuery(newSearchQuery);
+    this.searchEditor().setSearchQuery(newSearchQuery);
 
-    this.onSearch(newSearchQuery);
-  }
-
-  onSearch(searchQuery: string) {
-    this.idSearchTextParseError.set('');
-
-    let idSearchQuery: SpecimenIdQuery;
-    try {
-      idSearchQuery = parseIdQuery(this.idSearchText());
-    } catch (e: any) {
-      this.idSearchTextParseError.set(e?.message || 'Failed to parse ID query');
-      return;
-    }
-
-    this.search.emit({
-      idSearchValue: {
-        text: this.idSearchText(),
-        query: idSearchQuery,
-      },
-      textSearchQuery: searchQuery,
-    });
-  }
-
-  onClear(searchQuery: string) {
-    this.idSearchText.set('');
-    this.idSearchTextParseError.set('');
-
-    this.clear.emit({
-      idSearchValue: {
-        text: this.idSearchText(),
-        query: parseIdQuery(this.idSearchText()),
-      },
-      textSearchQuery: searchQuery,
-    });
+    this.onSearchClick();
   }
 }

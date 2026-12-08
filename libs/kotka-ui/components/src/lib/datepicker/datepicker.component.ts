@@ -3,10 +3,12 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
+  HostListener,
   input,
   model,
   signal,
-  viewChild
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -31,12 +33,14 @@ import { DatetimepickerComponent } from './datetimepicker.component';
         [class.is-invalid]="isInvalid()"
         class="form-control"
         [placeholder]="placeholderText()"
+        [attr.aria-label]="ariaLabel()"
         [ngModel]="displayValue()"
         (ngModelChange)="onInputChange($event)"
         (blur)="onInputCommit()"
         (keydown.enter)="onInputCommit()"
       />
       <button
+        #popoverElement
         type="button"
         class="btn btn-outline-secondary"
         aria-label="Toggle datepicker"
@@ -46,7 +50,7 @@ import { DatetimepickerComponent } from './datetimepicker.component';
         triggers="manual"
         autoClose="outside"
         container="body"
-        placement="bottom"
+        [placement]="['bottom', 'bottom-end', 'top', 'top-end', 'auto']"
         (click)="toggleDatePicker()"
       >
         <i class="fa fa-calendar-days"></i>
@@ -76,7 +80,8 @@ import { DatetimepickerComponent } from './datetimepicker.component';
 export class DatepickerComponent {
   value = model<string>('');
   placeholder = input<string>();
-  includeTime = input<boolean>(false);
+  ariaLabel = input<string>();
+  includeTime = input<boolean>();
 
   displayValue = signal('');
   isInvalid = signal(false);
@@ -92,6 +97,7 @@ export class DatepickerComponent {
       (this.includeTime() ? 'dd.mm.yyyy hh:mm:ss' : 'dd.mm.yyyy'),
   );
 
+  popoverElement = viewChild.required<ElementRef>('popoverElement');
   popover = viewChild.required<NgbPopover>('dateTimePicker');
 
   private activeDisplayValue = '';
@@ -110,6 +116,11 @@ export class DatepickerComponent {
 
       this.applyDisplayValue(this.activeDisplayValue, includeTime);
     });
+  }
+
+  @HostListener('window:resize')
+  onResize() {
+    this.popover().close();
   }
 
   onInputChange(value: string) {
@@ -138,7 +149,7 @@ export class DatepickerComponent {
     this.popover().close();
   }
 
-  private applyDisplayValue(displayValue: string, includeTime: boolean) {
+  private applyDisplayValue(displayValue: string, includeTime?: boolean) {
     const parsed = parseDisplayDateTime(displayValue);
     const isValid = parsed.isValid && (includeTime || !parsed.time);
 

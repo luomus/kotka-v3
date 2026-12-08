@@ -28,7 +28,7 @@ import { isEqual, invert } from 'lodash';
 import { convertCoordinatesToWGS84, parseJSONPointer } from '@kotka/shared/utils';
 import { MYCoordinateSystems } from '@luomus/laji-schema';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { from } from 'rxjs';
+import { from, of } from 'rxjs';
 import { SpecimenFormNavComponent } from '../specimen-form-nav/specimen-form-nav';
 import {
   SpecimenDataType as DataType,
@@ -59,6 +59,8 @@ const defaultAdvancedFields = [
 ];
 
 const unreliableDisabledForFields = ['/namespaceID', '/objectID', '/verificationStatus', '/gatherings/units/primarySpecimen'];
+
+const isDataTypeUrlNavigation = 'isDataTypeUrlNavigation';
 
 @Component({
   selector: 'kotka-specimen-form',
@@ -245,6 +247,7 @@ export class SpecimenFormComponent extends FormViewContainerComponent<KotkaDocum
             replaceUrl: true,
             queryParamsHandling: 'preserve',
             state: { skipForceRouteRefresh: true },
+            info: isDataTypeUrlNavigation
           },
         );
       }
@@ -386,6 +389,13 @@ export class SpecimenFormComponent extends FormViewContainerComponent<KotkaDocum
 
   override requiresConfirm(): boolean {
     return super.requiresConfirm() || this.markAdvancedFieldsActive();
+  }
+
+  override canDeactivate() {
+    if (this.router.currentNavigation()?.extras.info === isDataTypeUrlNavigation) {
+      return of(true);
+    }
+    return super.canDeactivate();
   }
 
   override onSaveSuccess(formData: KotkaDocument) {

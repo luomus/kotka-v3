@@ -37,7 +37,6 @@ export interface ColDef extends Omit<AgGridColDef, 'hide'|'lockVisible'> {
 
 export interface ExtraColDef {
   hideDefaultHeaderTooltip?: boolean;
-  hideDefaultTooltip?: boolean;
   defaultSelected?: boolean;
   rememberFilters?: boolean;
   sortField?: string;

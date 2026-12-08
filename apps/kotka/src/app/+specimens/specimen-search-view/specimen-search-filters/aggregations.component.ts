@@ -34,7 +34,7 @@ interface ExtendedFieldAggregate extends FieldAggregate {
               </button>
             } @else {
               <button
-                class="btn btn-link d-inline p-0 text-decoration-none border-0 text-left"
+                class="btn btn-link d-inline-block p-0 text-decoration-none border-0 text-start"
                 (click)="onSelect(aggregate.field, value.value)"
               >
                 {{ value.value }} ({{ value.docCount }})
@@ -48,6 +48,7 @@ interface ExtendedFieldAggregate extends FieldAggregate {
   host: {
     class: 'pe-3'
   },
+  styleUrls: ['./aggregations.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AggregationsComponent {

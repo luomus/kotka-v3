@@ -1,0 +1,19 @@
+@import "styles/bootstrap";
+
+:host,
+kui-modal {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+kui-laji-map {
+  flex: 1 1 auto;
+}
+
+@include media-breakpoint-down(md) {
+  button {
+    flex: 1 1 auto;
+  }
+}

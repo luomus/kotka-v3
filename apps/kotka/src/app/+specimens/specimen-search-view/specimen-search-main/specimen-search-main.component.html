@@ -1,6 +1,19 @@
 <div class="row g-3 content-row">
   <div class="col-12 col-md-3 col-lg-2 content-column">
-    <aside #sidebar class="specimen-sidebar" [style.height]="sidebarHeight()">
+    <aside
+      #sidebar
+      class="specimen-sidebar"
+      [style.height]="sidebarHeight()"
+    >
+      <div>
+        <label class="form-label filters-label" for="specimen-result-type">Result type:</label>
+        <select id="specimen-result-type" class="form-select" [(ngModel)]="index">
+          @for (indexOption of indexOptions; track $index) {
+            <option [ngValue]="indexOption">{{ dataType | dataTypeName: true: false: indexOption }}</option>
+          }
+        </select>
+      </div>
+      <hr class="d-none d-md-block">
       <kotka-specimen-search-filters
         [(index)]="index"
         [(filters)]="filters"
@@ -15,16 +28,16 @@
     </aside>
   </div>
   <div class="col-12 col-md-9 col-lg-10 content-column main-content-column">
+    <kui-specimen-search
+      class="d-block mb-3"
+      [searchQuery]="textSearchQuery()"
+      [idSearchText]="idSearchValue().text"
+      [fields]="fieldData().fields"
+      (search)="onSearch($event)"
+      (clear)="onClear($event)"
+    >
+    </kui-specimen-search>
     @if (fieldData(); as fieldData) {
-      <kui-specimen-search
-        class="specimen-search"
-        [searchQuery]="textSearchQuery()"
-        [idSearchText]="idSearchValue().text"
-        [fields]="fieldData.fields"
-        (search)="onSearch($event)"
-        (clear)="onClear($event)"
-      >
-      </kui-specimen-search>
       @if (searchError()) {
         <ngb-alert type="danger" [dismissible]="false">
           <strong>Error:</strong> {{ searchError() }}

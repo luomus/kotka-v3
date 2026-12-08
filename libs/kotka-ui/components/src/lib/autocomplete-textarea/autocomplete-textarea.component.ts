@@ -97,6 +97,7 @@ export class AutocompleteTextareaComponent {
 
   text = model<string>('');
 
+  ariaLabel = input<string>();
   suggestions = input<AutocompleteSuggestions>([]);
   token = input<string>('');
   loading = input<boolean>(false);
@@ -252,7 +253,7 @@ export class AutocompleteTextareaComponent {
     this.showSuggestions.set(true);
   }
 
-  onDatepickerMousedown(event: MouseEvent) {
+  onDatepickerPointerdown(event: PointerEvent) {
     const target = event.target;
     const isInteractiveElem =
       target instanceof Element && !!target.closest('select, button, input');

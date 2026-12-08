@@ -2,14 +2,17 @@
   @case ('date') {
     <kui-datepicker
       [(value)]="value"
+      [ariaLabel]="ariaLabel()"
+      [includeTime]="field()?.hasTime"
     ></kui-datepicker>
   }
   @case ('boolean') {
     <select
       class="form-select"
+      [attr.aria-label]="ariaLabel()"
       [(ngModel)]="value"
     >
-      <option value=""></option>
+      <option value="">Select value</option>
       <option value="true">Yes</option>
       <option value="false">No</option>
     </select>
@@ -18,6 +21,7 @@
     <kui-autocomplete
       [value]="value()"
       [placeholder]="placeholder()"
+      [ariaLabel]="ariaLabel()"
       [minCharacters]="1"
       [resultTemplate]="resultTemplate"
       [fetchResultsFunc]="fetchResultsFunc"
@@ -31,6 +35,7 @@
     <input
       type="text"
       class="form-control"
+      [attr.aria-label]="ariaLabel()"
       [placeholder]="placeholder()"
       [(ngModel)]="value"
     />

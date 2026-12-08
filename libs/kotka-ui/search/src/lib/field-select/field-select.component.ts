@@ -20,7 +20,8 @@ interface FieldTypeaheadOption extends AutocompleteResult {
     <kui-select
       [value]="value()"
       [placeholder]="placeholder()"
-      [minCharacters]="0"
+      ariaLabel="Search field"
+      [minCharacters]="1"
       [resultTemplate]="resultTemplate"
       [fetchResultsFunc]="fetchResultsFunc"
       [showSuggestionsLoadingSpinner]="false"
@@ -103,4 +104,3 @@ export class FieldSelectComponent {
     return 3;
   }
 }
-

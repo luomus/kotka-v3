@@ -15,6 +15,7 @@ import {
   AutocompleteSuggestion,
   AutocompleteSuggestions,
   isSpecialAutocomplete,
+  SpecialAutocomplete,
 } from '@kotka/ui/components';
 import { ApiClient } from '@kotka/ui/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -93,6 +94,9 @@ const BOOLEAN_SUGGESTIONS: AutocompleteSuggestion[] = [
 const SUGGESTION_LIMIT = 10;
 
 const isRangeTokenDataItem = (item: TokenDataItem): item is RangeTokenDataItem => (item.isBetween === 'brackets' || item.isBetween === 'curlyBrackets');
+
+const getDatepickerType = (field: SearchField): SpecialAutocomplete['type'] =>
+  field.hasTime ? 'datetimepicker' : 'datepicker';
 
 @Component({
   selector: 'kui-text-search',
@@ -205,7 +209,7 @@ export class TextSearchComponent {
         if (field.type === 'exists') {
           return this.fieldValueSuggestions();
         } else if (field.type === 'date') {
-          return { type: 'datepicker', suffix: '" ' };
+          return { type: getDatepickerType(field), suffix: '" ' };
         } else if (field.type === 'boolean') {
           return BOOLEAN_SUGGESTIONS;
         } else if (field.hasAutocomplete && token.length > 0) {
@@ -227,9 +231,9 @@ export class TextSearchComponent {
 
       if (field?.type === 'date') {
         if (childData.previous.length === 0) {
-          return { type: 'datepicker', suffix: ' TO ' };
+          return { type: getDatepickerType(field), suffix: ' TO ' };
         } else if (childData.previous.length === 2 && childData.separator === ' ' && lastChildItem.token === 'TO' && !lastChildItem.isBetween) {
-          return { type: 'datepicker', suffix: current.isBetween === 'brackets' ? '] ' : '} ' };
+          return { type: getDatepickerType(field), suffix: current.isBetween === 'brackets' ? '] ' : '} ' };
         }
 
         return [];

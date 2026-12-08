@@ -1,0 +1,12 @@
+@media (pointer: coarse) {
+  body,
+  .btn,
+  .dropdown-menu,
+  .input-group-text,
+  .form-control,
+  .form-select,
+  .input-group > .form-control,
+  .input-group > .form-select {
+    font-size: max(16px, 1rem);
+  }
+}

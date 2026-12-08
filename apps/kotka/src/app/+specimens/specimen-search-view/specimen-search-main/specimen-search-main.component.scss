@@ -21,15 +21,9 @@
   padding-bottom: var(--kotka-page-bottom-padding);
 }
 
-.specimen-search {
-  display: block;
-  margin-bottom: $spacer;
-}
-
 .specimen-sidebar {
   display: flex;
   flex-direction: column;
-  gap: map.get($spacers, 3);
   position: sticky;
   top: $spacer;
   overflow: hidden;
@@ -39,15 +33,33 @@
   border-radius: $border-radius-lg;
 }
 
+.filters-label {
+  font-weight: $font-weight-semibold;
+  margin-bottom: map.get($spacers, 1);
+}
+
 .specimen-datatable {
   --kotka-datatable-min-height: 500px;
   flex: 1 1 0;
 }
 
 @include media-breakpoint-down(md) {
+  .content-row {
+    flex-direction: column;
+  }
+
+  .main-content-column {
+    margin-top: map-get($spacers, 2);
+  }
+
   .specimen-sidebar {
+    gap: map.get($spacers, 2);
     position: static;
     height: auto !important;
     overflow: visible;
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
   }
 }

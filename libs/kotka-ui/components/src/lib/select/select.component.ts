@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  HostListener,
   input,
   signal,
   viewChild,
@@ -49,18 +50,19 @@ const isMessage = (option: SelectOption): option is SelectMessage =>
       [class.has-clear]="hasClear"
       [class.has-spinner]="hasSpinner"
       [placeholder]="inputPlaceholder()"
+      [attr.aria-label]="ariaLabel()"
       [ngModel]="inputText()"
       [disabled]="loading()"
       [ngbTypeahead]="search"
       [resultTemplate]="optionTemplate"
       [container]="'body'"
-      popupClass="kui-select-popup"
       (ngModelChange)="searchText.set($event ?? '')"
       (selectItem)="onSelectItem($event)"
       (focus)="onFocus()"
       (mousedown)="onMouseDown()"
       (blur)="onBlur()"
       (keydown.backspace)="onBackspace()"
+      (keydown.escape)="onEscape($event)"
     />
     <ng-template #optionTemplate let-option="result">
       @let term = searchText() || this.selected()?.value || '';
@@ -104,6 +106,7 @@ export class SelectComponent extends AutocompleteBaseComponent {
   private typeahead = viewChild.required(NgbTypeahead);
 
   inputClassName = input('form-control');
+  ariaLabel = input<string>();
   typeToSearchText = input('Type to search...');
   notFoundText = input('No results found');
 
@@ -136,10 +139,15 @@ export class SelectComponent extends AutocompleteBaseComponent {
         return this.fetchSuggestions(term).pipe(
           map((results) =>
             results.length ? results : [{ message: this.notFoundText() }],
-          )
+          ),
         );
       }),
     );
+
+  @HostListener('window:resize')
+  onResize() {
+    this.typeahead().dismissPopup();
+  }
 
   onSelectItem(event: NgbTypeaheadSelectItemEvent<SelectOption>) {
     event.preventDefault();
@@ -173,6 +181,13 @@ export class SelectComponent extends AutocompleteBaseComponent {
   onBackspace() {
     if (this.searchText() === '' && this.selected()) {
       this.clearAll();
+    }
+  }
+
+  onEscape(event: Event) {
+    if (this.focused() && this.typeahead().isPopupOpen()) {
+      event.preventDefault();
+      this.typeahead().dismissPopup();
     }
   }
 

@@ -27,7 +27,7 @@ import {
   ElasticsearchQuery,
 } from '@kotka/shared/models';
 import { FormsModule } from '@angular/forms';
-import { AggregateBy, WINDOW } from '@kotka/ui/core';
+import { AggregateBy, DataTypeNamePipePipe, WINDOW } from '@kotka/ui/core';
 import {
   AggregateSettings,
   FieldData,
@@ -54,6 +54,7 @@ export const INDEX_OPTIONS: IndexType[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
+    DataTypeNamePipePipe,
     DocumentDatatableComponent,
     SpecimenSearchComponent,
     NgbAlert,
@@ -64,6 +65,7 @@ export class SpecimenSearchMainComponent implements OnDestroy {
   private window = inject(WINDOW);
 
   dataType: KotkaDocumentType.specimen = KotkaDocumentType.specimen;
+  indexOptions = INDEX_OPTIONS;
 
   index = model.required<IndexType>();
   aggregateSettings = model.required<AggregateSettings | undefined>();

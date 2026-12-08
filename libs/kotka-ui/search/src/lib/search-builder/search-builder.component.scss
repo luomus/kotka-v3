@@ -5,7 +5,9 @@
   border-left: map.get($border-widths, 2) solid $gray-300;
   padding-left: map.get($spacers, 3);
   margin-bottom: map.get($spacers, 3);
+}
 
+@include media-breakpoint-up(md) {
   .row {
     margin-top: 0;
 
@@ -13,9 +15,30 @@
       margin-top: 0;
     }
   }
+
+  .search-field {
+    flex: 3 1 0;
+    min-width: 0;
+  }
+
+  .search-operator {
+    flex: 2 1 0;
+    min-width: 0;
+  }
+
+  .search-values {
+    flex: 5 1 0;
+    min-width: 0;
+
+    .col {
+      min-width: 0;
+    }
+  }
 }
 
-.search-group-criteria {
-  display: grid;
-  grid-template-columns: auto auto auto auto;
+@include media-breakpoint-down(md) {
+  .search-criteria {
+    border-bottom: $border-width solid $border-color;
+    padding-bottom: map.get($spacers, 2);
+  }
 }

@@ -11,6 +11,10 @@ export function getColId(col: DatatableColumn): string {
   return colId;
 }
 
+export function getDefaultValueFormat(value: any): string {
+  return Array.isArray(value) ? value.join('; ') : String(value ?? '');
+}
+
 export function getProcessedColumns(columns?: DatatableColumn[], disableFilter?: boolean): ColDefWithExtra[] | undefined {
   if (!columns) {
     return undefined;
@@ -36,8 +40,11 @@ export function getProcessedColumns(columns?: DatatableColumn[], disableFilter?:
     if (!col.hideDefaultHeaderTooltip) {
       newCol.headerTooltip = col.headerName;
     }
-    if (!col.cellRenderer) {
-      newCol.tooltipField = col.field;
+    if (!col.cellRenderer && !col.cellRendererSelector && !col.valueFormatter) {
+      newCol.valueFormatter = ({ value }) => getDefaultValueFormat(value);
+    }
+    if (!col.cellRenderer && !col.tooltipField && !col.tooltipValueGetter && !col.tooltipComponent) {
+      newCol.tooltipValueGetter = ({ value }) => getDefaultValueFormat(value);
     }
     if (disableFilter) {
       newCol.filter = false;
@@ -118,7 +125,6 @@ function removeCustomColumnKeys(columns: ColDefWithExtra[]): ColDef[] {
 
     const customKeys: CustomColumnKeyList = [
       'hideDefaultHeaderTooltip',
-      'hideDefaultTooltip',
       'defaultSelected',
       'rememberFilters',
       'sortField'
