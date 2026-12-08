@@ -11,6 +11,7 @@ import { typeSpecimenConfig } from '../extractor/config/type-specimen.config';
 import { sampleConfig } from '../extractor/config/sample.config';
 import { baseConfig } from '../extractor/config/base.config';
 import { FieldProps } from '../extractor/base-extractor.service';
+import { merge } from 'lodash';
 
 const EXTRACTOR_TTL: PerStoreTtl = { primary:  '10m', secondary: '24h' };
 const KEY_FORM_ROOT = 'extractor_schema_fields';
@@ -300,10 +301,10 @@ export class ExtractorFieldMappingService {
     }
 
     specimenIndices.forEach((index) => {
-      const { hardCodedFields } = levelConfigs[index.replace('specimen_', '')];
+      const { hardCodedFields } = levelConfigs[index.replace('specimen_', '')] || {};
 
       Object.keys(hardCodedFields).forEach((key) => {
-        schemaEnums[KEY_FORM_ROOT][key] = hardCodedFields[key];
+        schemaEnums[KEY_FORM_ROOT][key] = merge(schemaEnums[KEY_FORM_ROOT][key] || {}, hardCodedFields[key]);
       });
     });
   }
