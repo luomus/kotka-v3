@@ -7,12 +7,12 @@ export interface ParsedIdentifierParts {
 
 export const defaultDomain = 'http://tun.fi/';
 export const domainMap: Record<string, string> = {
-  'tun:': defaultDomain,
-  'luomus:': 'http://id.luomus.fi/',
-  'zmuo:': 'http://id.zmuo.oulu.fi/',
-  'herbo:': 'http://id.herb.oulu.fi/',
-  'utu:': 'http://mus.utu.fi/',
-  'gbif-dataset:': 'https://www.gbif.org/dataset/',
+  'tun': defaultDomain,
+  'luomus': 'http://id.luomus.fi/',
+  'zmuo': 'http://id.zmuo.oulu.fi/',
+  'herbo': 'http://id.herb.oulu.fi/',
+  'utu': 'http://mus.utu.fi/',
+  'gbif-dataset': 'https://www.gbif.org/dataset/',
 };
 export const idPrefixMap: Record<string, string> = {
   'http://tun.fi/': 'tun',
@@ -33,7 +33,7 @@ export function getId(value: string, useDefaultPrefix = false): string {
     return value.replace(defaultDomain, useDefaultPrefix ? defaultPrefix + ':' : '');
   } else if (value.indexOf('http') === 0) {
     Object.keys(domainMap).map(key => {
-      value = value.replace(domainMap[key], key);
+      value = value.replace(domainMap[key], key + ':');
     });
   }
 
@@ -45,7 +45,7 @@ export function getUri(value: string): string {
 
   if (value.includes(':')) {
     Object.keys(domainMap).map(key => {
-      value = value.replace(key, domainMap[key]);
+      value = value.replace(key + ':', domainMap[key]);
     });
   }
 
@@ -67,7 +67,7 @@ export function getDomainAndId(value: string): string[] {
     return [domain, id];
   } else if (value.includes(':')) {
     const [prefix, id] = value.split(':');
-    const domain = domainMap[prefix + ':'];
+    const domain = domainMap[prefix];
     if (!domain) {
       return ['', value];
     }

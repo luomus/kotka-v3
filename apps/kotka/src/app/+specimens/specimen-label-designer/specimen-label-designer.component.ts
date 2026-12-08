@@ -1,11 +1,33 @@
 import { Component, computed, inject, input } from '@angular/core';
 import {
   botanical,
+  bryophytes,
+  bryophytesV2,
+  bryophytesV3,
   fungi,
+  herma4607,
   insectaDet,
+  insectaDetV2,
+  insectaV2,
+  invertebrateBox,
+  invertebrateJar,
+  invertebrateTube,
+  invertebrateTubeQr,
+  kuopioBotanical,
   LabelDesignerComponent,
+  minimal,
+  ouluFungi,
+  ouluZoo,
+  qrTaxon,
+  slide,
   SpecimenLabelDesignerService,
+  temporary,
+  turkuBotanical,
+  turkuNoAbundance,
+  vascularPlants,
   vertebrate,
+  vertebrateCollection,
+  vertebrateEntry,
 } from '@kotka/ui/label-designer';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { UserService } from '@kotka/ui/core';
@@ -73,7 +95,34 @@ export class SpecimenLabelDesignerComponent {
     `ld-col-map-${this.userService.user()?.id}`
   );
 
-  templates = [fungi, insectaDet, vertebrate, botanical];
+  templates = [
+    fungi,
+    insectaDet,
+    vertebrate,
+    botanical,
+    bryophytes,
+    vascularPlants,
+    insectaV2,
+    insectaDetV2,
+    minimal,
+    herma4607,
+    temporary,
+    kuopioBotanical,
+    invertebrateBox,
+    invertebrateJar,
+    invertebrateTube,
+    invertebrateTubeQr,
+    vertebrateCollection,
+    vertebrateEntry,
+    qrTaxon,
+    slide,
+    bryophytesV2,
+    bryophytesV3,
+    ouluFungi,
+    ouluZoo,
+    turkuBotanical,
+    turkuNoAbundance,
+  ];
 
   constructor() {
     this.allFields$ = toObservable(this.fields).pipe(

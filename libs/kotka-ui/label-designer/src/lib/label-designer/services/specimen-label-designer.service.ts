@@ -8,8 +8,12 @@ import { Observable, of } from 'rxjs';
 import { convertYkjToWGS84 } from '@kotka/shared/utils';
 import { formatCoordinates } from './coordinate-labels';
 import { formatDate } from './date-labels';
-import { SearchField, SearchResult } from '@kotka/shared/models';
+import {
+  SearchField,
+  SearchResult,
+} from '@kotka/shared/models';
 import { get } from 'lodash';
+import { formatDeterminer } from './name-labels';
 
 interface AugmentedFields {
   coordinates_long?: string;
@@ -26,6 +30,9 @@ interface AugmentedFields {
   wgs84Longitude_5dec?: string;
   date_roman?: string;
   date_month?: string;
+  legVerbatim_or_leg?: string | string[];
+  province?: string;
+  detFormatted?: string;
 }
 
 interface CustomLabelField extends ILabelField {
@@ -125,6 +132,16 @@ export class SpecimenLabelDesignerService {
       label: 'Date with abbr. month',
       afterField: 'dateEnd',
     },
+    {
+      field: 'legVerbatim_or_leg',
+      label: 'Leg verbatim or leg',
+      afterField: 'legVerbatim',
+    },
+    {
+      field: 'detFormatted',
+      label: 'Det. (formatted)',
+      afterField: 'det',
+    }
   ];
 
   getAllFields(fields: SearchField[]): ILabelField[] {
@@ -257,6 +274,12 @@ export class SpecimenLabelDesignerService {
 
     result.date_roman = formatDate(result.dateBegin, result.dateEnd);
     result.date_month = formatDate(result.dateBegin, result.dateEnd, 'abbr');
+
+    result.legVerbatim_or_leg = result.legVerbatim || result.leg;
+    result.province = result.biologicalProvince || result.administrativeProvince;
+    if ('det' in result) {
+      result.detFormatted = formatDeterminer(result.det);
+    }
 
     return result;
   }
