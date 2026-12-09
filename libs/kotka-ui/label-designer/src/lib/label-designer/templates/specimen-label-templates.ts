@@ -1,5 +1,46 @@
 import { domainMap } from '@kotka/shared/utils';
-import { FieldType, PresetSetup } from '@luomus/label-designer';
+import {
+  FieldType,
+  ILabelCondition,
+  ILabelRule,
+  PresetSetup,
+} from '@luomus/label-designer';
+
+const hasValue = (field: string): ILabelRule => ({
+  field,
+  operator: 'hasValue',
+});
+
+const equalsAny = (field: string, values: string[]): ILabelRule => ({
+  field,
+  operator: 'equalsAny',
+  values,
+});
+
+const notEqualsAny = (field: string, values: string[]): ILabelRule => ({
+  field,
+  operator: 'notEqualsAny',
+  values,
+});
+
+const whenAll = (...rules: ILabelRule[]): ILabelCondition => ({
+  operator: 'and',
+  rules,
+});
+
+const whenAny = (...rules: ILabelRule[]): ILabelCondition => ({
+  operator: 'or',
+  rules,
+});
+
+const whenFinnishCountry = whenAll(
+  equalsAny('country', ['Finland', 'FI'])
+);
+
+const whenNonFinnishCountry = whenAll(
+  hasValue('country'),
+  notEqualsAny('country', ['Finland', 'FI']),
+);
 
 export const genericLabel: PresetSetup = {
   name: 'GenericLabel',
@@ -1111,9 +1152,25 @@ export const vascularPlants: PresetSetup = {
         x: 2,
         fields: [
           {
+            field: '',
+            label: 'Flora Fennica',
+            type: FieldType.text,
+            content: 'Flora Fennica',
+            displayCondition: whenFinnishCountry,
+            separator: '',
+          },
+          {
+            field: '',
+            label: 'Flora of',
+            type: FieldType.text,
+            content: 'Flora of ',
+            displayCondition: whenNonFinnishCountry,
+            separator: '',
+          },
+          {
             field: 'country',
             label: 'Country',
-            prefix: 'Flora of ',
+            displayCondition: whenNonFinnishCountry,
             separator: '',
           },
         ],
@@ -2132,23 +2189,63 @@ export const kuopioBotanical: PresetSetup = {
             separator: '',
           },
           {
+            field: '',
+            label: '. ',
+            type: FieldType.text,
+            content: '. ',
+            displayCondition: whenAny(
+              hasValue('habitatDescription'),
+              hasValue('habitatClassification'),
+              hasValue('populationAbundance'),
+            ),
+            separator: '',
+          },
+          {
             field: 'habitatDescription',
             label: 'Habitat description',
-            prefix: '. ',
+            separator: '',
+          },
+          {
+            field: '',
+            label: ' (',
+            type: FieldType.text,
+            content: ' (',
+            displayCondition: whenAny(
+              hasValue('habitatClassification'),
+              hasValue('populationAbundance'),
+            ),
             separator: '',
           },
           {
             field: 'habitatClassification',
             label: 'Habitat classification',
-            prefix: ' (',
-            suffix: ')',
+            separator: ''
+          },
+          {
+            field: '',
+            label: '. ',
+            type: FieldType.text,
+            content: '. ',
+            displayCondition: whenAll(
+              hasValue('habitatClassification'),
+              hasValue('populationAbundance'),
+            ),
             separator: '',
           },
           {
             field: 'populationAbundance',
             label: 'Population abundance',
-            prefix: ' (',
-            suffix: ')',
+            separator: ''
+          },
+          {
+            field: '',
+            label: ')',
+            type: FieldType.text,
+            content: ')',
+            displayCondition: whenAny(
+              hasValue('habitatClassification'),
+              hasValue('populationAbundance'),
+            ),
             separator: '',
           },
           {
@@ -2412,17 +2509,41 @@ export const invertebrateBox: PresetSetup = {
             separator: '',
           },
           {
+            field: '',
+            label: '<br>',
+            type: FieldType.text,
+            content: '<br>',
+            displayCondition: whenAny(
+              hasValue('coordinates_short'),
+              hasValue('count')
+            ),
+            separator: '',
+          },
+          {
             field: 'coordinates_short',
             label: 'Coordinates (short)',
-            prefix: '<br>',
+            separator: '',
+          },
+          {
+            field: '',
+            label: '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;',
+            type: FieldType.text,
+            content: '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;',
+            displayCondition: whenAll(
+              hasValue('coordinates_short'),
+              hasValue('count')
+            ),
             separator: '',
           },
           {
             field: 'count',
             label: 'Count',
-            prefix: '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;',
             suffix: ' exx',
             separator: '',
+            displayCondition: whenAll(
+              hasValue('coordinates_short'),
+              hasValue('count')
+            ),
           },
           {
             field: 'date_roman',
@@ -2544,7 +2665,12 @@ export const invertebrateJar: PresetSetup = {
         y: 24,
         x: 0.8,
         fields: [
-          { field: 'country', label: 'Country', separator: '' },
+          {
+            field: 'country',
+            label: 'Country',
+            separator: '',
+            displayCondition: whenNonFinnishCountry,
+          },
           {
             field: 'administrativeProvince',
             label: 'Administrative province',
@@ -2572,11 +2698,21 @@ export const invertebrateJar: PresetSetup = {
           },
           { field: 'date_roman', label: 'Date with Roman', separator: '' },
           {
+            field: '',
+            label: '&nbsp;&nbsp;&nbsp;&nbsp;',
+            type: FieldType.text,
+            content: '&nbsp;&nbsp;&nbsp;&nbsp;',
+            displayCondition: whenAll(
+              hasValue('date_roman'),
+              hasValue('count')
+            ),
+            separator: '',
+          },
+          {
             field: 'count',
             label: 'Count',
-            prefix: '&nbsp;&nbsp;&nbsp;&nbsp;',
             suffix: '&nbsp;exx',
-            separator: '',
+            separator: ''
           },
           {
             field: 'leg',
@@ -2844,7 +2980,12 @@ export const vertebrateCollection: PresetSetup = {
         y: 25,
         x: 1.5,
         fields: [
-          { field: 'country', label: 'Country', separator: ', ' },
+          {
+            field: 'country',
+            label: 'Country',
+            separator: ', ',
+            displayCondition: whenNonFinnishCountry,
+          },
           {
             field: 'administrativeProvince',
             label: 'Administrative province',
@@ -2992,7 +3133,12 @@ export const vertebrateEntry: PresetSetup = {
         y: 18,
         x: 1.5,
         fields: [
-          { field: 'country', label: 'Country', separator: ', ' },
+          {
+            field: 'country',
+            label: 'Country',
+            separator: ', ',
+            displayCondition: whenNonFinnishCountry,
+          },
           { field: 'municipality', label: 'Municipality', separator: ', ' },
           { field: 'locality', label: 'Locality names', separator: '' },
         ],
@@ -3213,9 +3359,19 @@ export const ouluFungi: PresetSetup = {
         x: 2,
         fields: [
           {
+            field: '',
+            label: 'Hab.',
+            type: FieldType.text,
+            content: '<strong>Hab.</strong> ',
+            displayCondition: whenAny(
+              hasValue('habitatDescription'),
+              hasValue('habitatClassification')
+            ),
+            separator: '',
+          },
+          {
             field: 'habitatDescription',
             label: 'Habitat description',
-            prefix: '<strong>Hab.</strong> ',
             separator: ' ',
           },
           {
@@ -3782,9 +3938,19 @@ export const bryophytesV2: PresetSetup = {
             separatorAlways: true,
           },
           {
+            field: '',
+            label: 'Hab.',
+            type: FieldType.text,
+            content: '<strong>Hab.</strong> ',
+            displayCondition: whenAny(
+              hasValue('habitatDescription'),
+              hasValue('habitatClassification')
+            ),
+            separator: '',
+          },
+          {
             field: 'habitatDescription',
             label: 'Habitat description',
-            prefix: '<strong>Hab.</strong> ',
             separator: '',
           },
           {
@@ -4033,9 +4199,19 @@ export const bryophytesV3: PresetSetup = {
             separatorAlways: true,
           },
           {
+            field: '',
+            label: 'Hab.',
+            type: FieldType.text,
+            content: '<strong>Hab.</strong> ',
+            displayCondition: whenAny(
+              hasValue('habitatDescription'),
+              hasValue('habitatClassification')
+            ),
+            separator: '',
+          },
+          {
             field: 'habitatDescription',
             label: 'Habitat description',
-            prefix: '<strong>Hab.</strong> ',
             separator: '',
           },
           {
@@ -4186,23 +4362,63 @@ export const turkuBotanical: PresetSetup = {
             separator: '',
           },
           {
+            field: '',
+            label: '. ',
+            type: FieldType.text,
+            content: '. ',
+            displayCondition: whenAny(
+              hasValue('habitatDescription'),
+              hasValue('habitatClassification'),
+              hasValue('populationAbundance'),
+            ),
+            separator: '',
+          },
+          {
             field: 'habitatDescription',
             label: 'Habitat description',
-            prefix: '. ',
+            separator: '',
+          },
+          {
+            field: '',
+            label: ' (',
+            type: FieldType.text,
+            content: ' (',
+            displayCondition: whenAny(
+              hasValue('habitatClassification'),
+              hasValue('populationAbundance'),
+            ),
             separator: '',
           },
           {
             field: 'habitatClassification',
             label: 'Habitat classification',
-            prefix: ' (',
-            suffix: ')',
+            separator: ''
+          },
+          {
+            field: '',
+            label: '. ',
+            type: FieldType.text,
+            content: '. ',
+            displayCondition: whenAll(
+              hasValue('habitatClassification'),
+              hasValue('populationAbundance'),
+            ),
             separator: '',
           },
           {
             field: 'populationAbundance',
             label: 'Population abundance',
-            prefix: ' (',
-            suffix: ')',
+            separator: ''
+          },
+          {
+            field: '',
+            label: ')',
+            type: FieldType.text,
+            content: ')',
+            displayCondition: whenAny(
+              hasValue('habitatClassification'),
+              hasValue('populationAbundance'),
+            ),
             separator: '',
           },
           {
@@ -4427,11 +4643,26 @@ export const turkuNoAbundance: PresetSetup = {
             separator: '',
           },
           {
+            field: '',
+            label: '.',
+            type: FieldType.text,
+            content: '.',
+            displayCondition: whenAll(
+              hasValue('habitatDescription'),
+              hasValue('habitatClassification'),
+            ),
+            separator: '',
+          },
+          {
             field: 'habitatClassification',
             label: 'Habitat classification',
             prefix: ' (',
             suffix: ')',
             separator: '',
+            displayCondition: whenAll(
+              hasValue('habitatClassification'),
+              hasValue('habitatDescription'),
+            ),
           },
           {
             field: 'alt',
