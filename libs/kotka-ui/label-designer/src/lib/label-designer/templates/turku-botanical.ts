@@ -1,0 +1,251 @@
+import { hasValue, whenAll, whenAny } from './template-utils';
+import { FieldType, PresetSetup } from '@luomus/label-designer';
+
+/** Converted from Kotka v2 label format "Turku botanical" (kotka/label/bryophyte_turku.phtml). */
+export const turkuBotanical: PresetSetup = {
+  name: 'Turku botanical',
+  setup: {
+    page: {
+      'height.mm': 297,
+      'width.mm': 210,
+      'paddingTop.mm': 5,
+      'paddingLeft.mm': 5,
+      'paddingBottom.mm': 5,
+      'paddingRight.mm': 5,
+    },
+    label: {
+      'height.mm': 71.75,
+      'width.mm': 99,
+      'marginTop.mm': 0,
+      'marginLeft.mm': 0,
+      'marginBottom.mm': 0,
+      'marginRight.mm': 0,
+      'font-family': '"Times New Roman", Times',
+      'font-size.pt': 8,
+    },
+    border: 'thin dotted #ccc',
+    labelItems: [
+      {
+        type: 'field',
+        style: { 'width.mm': 13, 'height.mm': 13 },
+        x: 84,
+        y: 1,
+        fields: [
+          {
+            field: 'documentURI',
+            content: 'http://tun.fi/ID',
+            label: 'URI - QRCode',
+            type: FieldType.qrCode,
+          },
+        ],
+        _id: 1,
+      },
+      {
+        type: 'field',
+        y: 2.3,
+        x: 2,
+        fields: [
+          {
+            field: '',
+            label: 'TUR',
+            type: FieldType.text,
+            content: 'TUR',
+            separator: '<br>',
+            style: { 'font-weight': 'bold' },
+          },
+          {
+            field: '',
+            label: 'Herbarium (fi)',
+            type: FieldType.text,
+            content: 'TURUN YLIOPISTON KASVIMUSEO',
+            separator: '<br>',
+          },
+          {
+            field: '',
+            label: 'Herbarium (en)',
+            type: FieldType.text,
+            content: '(Turku University Herbarium)',
+          },
+        ],
+        style: { 'height.mm': 11, 'width.mm': 68, 'text-align': 'center' },
+        _id: 2,
+      },
+      {
+        type: 'field',
+        y: 18,
+        x: 5,
+        fields: [
+          {
+            field: 'taxon',
+            label: 'Species',
+            separator: ' ',
+            style: { 'font-style': 'italic' },
+          },
+          { field: 'author', label: 'Taxon author', separator: '' },
+        ],
+        style: { 'height.mm': 4.5, 'width.mm': 92, 'font-size.pt': 10 },
+        _id: 3,
+      },
+      {
+        type: 'field',
+        y: 24,
+        x: 5,
+        fields: [
+          {
+            field: 'localityDescription',
+            label: 'Locality description',
+            separator: '',
+          },
+          {
+            field: '',
+            label: '. ',
+            type: FieldType.text,
+            content: '. ',
+            displayCondition: whenAny(
+              hasValue('habitatDescription'),
+              hasValue('habitatClassification'),
+              hasValue('populationAbundance'),
+            ),
+            separator: '',
+          },
+          {
+            field: 'habitatDescription',
+            label: 'Habitat description',
+            separator: '',
+          },
+          {
+            field: '',
+            label: ' (',
+            type: FieldType.text,
+            content: ' (',
+            displayCondition: whenAny(
+              hasValue('habitatClassification'),
+              hasValue('populationAbundance'),
+            ),
+            separator: '',
+          },
+          {
+            field: 'habitatClassification',
+            label: 'Habitat classification',
+            separator: '',
+          },
+          {
+            field: '',
+            label: '. ',
+            type: FieldType.text,
+            content: '. ',
+            displayCondition: whenAll(
+              hasValue('habitatClassification'),
+              hasValue('populationAbundance'),
+            ),
+            separator: '',
+          },
+          {
+            field: 'populationAbundance',
+            label: 'Population abundance',
+            separator: '',
+          },
+          {
+            field: '',
+            label: ')',
+            type: FieldType.text,
+            content: ')',
+            displayCondition: whenAny(
+              hasValue('habitatClassification'),
+              hasValue('populationAbundance'),
+            ),
+            separator: '',
+          },
+          {
+            field: 'alt',
+            label: 'Altitude',
+            prefix: ' Alt ',
+            suffix: ' m asl.',
+            separator: '<br>',
+            separatorAlways: true,
+          },
+          {
+            field: 'coordinates_long',
+            label: 'Coordinates (long)',
+            prefix: '<br>',
+            separator: '',
+          },
+        ],
+        style: { 'height.mm': 24, 'width.mm': 92 },
+        _id: 4,
+      },
+      {
+        type: 'field',
+        y: 49,
+        x: 5,
+        fields: [{ field: 'date_roman', label: 'Date with Roman' }],
+        style: { 'height.mm': 3.5, 'width.mm': 48 },
+        _id: 5,
+      },
+      {
+        type: 'field',
+        y: 49,
+        x: 55,
+        fields: [
+          {
+            field: '',
+            label: 'leg.',
+            type: FieldType.text,
+            content: 'leg.',
+            separator: ' ',
+          },
+          {
+            field: 'leg',
+            label: 'Leg',
+            isArray: true,
+            join: '; ',
+            separator: '<br>',
+            separatorAlways: true,
+          },
+          {
+            field: 'det',
+            label: 'Det',
+            prefix: 'det. ',
+            separator: ' ',
+          },
+          { field: 'detDate', label: 'Det date' },
+        ],
+        style: { 'height.mm': 7.5, 'width.mm': 42 },
+        _id: 6,
+      },
+      {
+        type: 'field',
+        y: 59,
+        x: 5,
+        fields: [
+          {
+            field: 'documentURI',
+            content: 'http://tun.fi/ID',
+            label: 'URI',
+            type: FieldType.uri,
+            prefix: 'Specimen ID ',
+          },
+        ],
+        style: { 'height.mm': 3.5, 'width.mm': 92 },
+        _id: 7,
+      },
+      {
+        type: 'field',
+        y: 63.5,
+        x: 5,
+        fields: [
+          {
+            field: 'publication',
+            label: 'Publication',
+            isArray: true,
+            join: ', ',
+          },
+        ],
+        style: { 'height.mm': 6, 'width.mm': 92, 'font-size.pt': 6.5 },
+        _id: 8,
+      },
+    ],
+    backSideLabelItems: [],
+    valueMap: {},
+  },
+};

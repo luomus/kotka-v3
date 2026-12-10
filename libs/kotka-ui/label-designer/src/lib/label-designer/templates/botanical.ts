@@ -1,0 +1,218 @@
+import { FieldType, PresetSetup } from '@luomus/label-designer';
+
+export const botanical: PresetSetup = {
+  name: 'Botanical',
+  setup: {
+    page: {
+      'height.mm': 297,
+      'width.mm': 210,
+      'paddingTop.mm': 10,
+      'paddingLeft.mm': 10,
+      'paddingBottom.mm': 10,
+      'paddingRight.mm': 10,
+    },
+    label: {
+      'height.mm': 60,
+      'width.mm': 80,
+      'marginTop.mm': 2,
+      'marginLeft.mm': 2,
+      'marginBottom.mm': 2,
+      'marginRight.mm': 2,
+      'font-family': 'Times New Roman',
+      'font-size.pt': 8,
+    },
+    border: 'thin dashed #999',
+    labelItems: [
+      {
+        type: 'field',
+        style: { 'width.mm': 15, 'height.mm': 15 },
+        x: 65,
+        y: 0,
+        fields: [
+          {
+            field: 'documentURI',
+            content: 'http://tun.fi/ID',
+            label: 'URI - QRCode',
+            type: FieldType.qrCode,
+          },
+        ],
+        _id: 1,
+      },
+      {
+        type: 'field',
+        style: {
+          'width.mm': 80,
+          'height.mm': 4,
+          'text-align': 'left',
+        },
+        x: 0,
+        y: 56,
+        fields: [
+          {
+            field: 'documentURI',
+            content: 'http://tun.fi/ID',
+            label: 'URI',
+            type: FieldType.id,
+            prefix: 'Specimen&nbsp;ID&nbsp;',
+            _menuOpen: true,
+          },
+        ],
+        _id: 2,
+      },
+      {
+        type: 'field',
+        y: 0,
+        x: 0,
+        fields: [
+          {
+            field: '',
+            label: 'Text line 1',
+            type: FieldType.text,
+            separator: '<br>',
+            _menuOpen: true,
+            style: { 'font-weight': 'bold' },
+            content: 'Text line 1',
+          },
+          {
+            field: '',
+            label: 'Text line 2',
+            type: FieldType.text,
+            separator: '<br>',
+            _menuOpen: true,
+            content: 'Text line 2',
+          },
+          {
+            field: '',
+            label: 'Text line 3',
+            type: FieldType.text,
+            content: 'Text line 3',
+          },
+        ],
+        style: {
+          'height.mm': 15,
+          'width.mm': 64,
+          'text-align': 'center',
+        },
+        _id: 3,
+      },
+      {
+        type: 'field',
+        y: 18,
+        x: 0,
+        fields: [
+          {
+            field: 'taxon',
+            label: 'Species',
+            separator: ' ',
+            _menuOpen: true,
+            style: { 'font-style': 'italic', 'font-size.pt': 10 },
+          },
+          { field: 'author', label: 'Taxon author' },
+        ],
+        style: { 'height.mm': 4, 'width.mm': 80 },
+        _id: 4,
+      },
+      {
+        type: 'field',
+        y: 25,
+        x: 0,
+        fields: [
+          { field: 'country', label: 'Country', separator: '. ' },
+          {
+            field: 'biologicalProvince',
+            label: 'Biogeographical province',
+            separator: '. ',
+          },
+          {
+            field: 'municipality',
+            label: 'Municipality',
+            separator: '. ',
+          },
+          {
+            field: 'locality',
+            label: 'Locality names',
+            separator: '. ',
+          },
+          {
+            field: 'localityDescription',
+            label: 'Locality description',
+            separator: '. ',
+          },
+          {
+            field: 'habitatDescription',
+            label: 'Habitat description',
+            separator: '<br>',
+            separatorAlways: true,
+          },
+          {
+            field: 'system',
+            label: 'CoordinateSystem',
+            prefix: 'Coordinates&nbsp;(',
+            suffix: ')',
+            separator: ' ',
+          },
+          {
+            field: 'latitude',
+            label: 'Lat (N)',
+            prefix: '',
+            suffix: '&nbsp;N',
+          },
+          { field: 'longitude', label: 'Lon (E)', suffix: '&nbsp;E' },
+        ],
+        style: {
+          'height.mm': 15,
+          'width.mm': 79,
+          'line-height': '1.5',
+        },
+        _id: 5,
+      },
+      {
+        type: 'field',
+        y: 41,
+        x: 0,
+        fields: [{ field: 'date_roman', label: 'Date with Roman' }],
+        style: { 'height.mm': 4, 'width.mm': 17 },
+        _id: 6,
+      },
+      {
+        type: 'field',
+        y: 46,
+        x: 18,
+        fields: [
+          {
+            field: 'leg',
+            label: 'Leg',
+            isArray: true,
+            separator: '<br>',
+            _menuOpen: true,
+            separatorAlways: true,
+            join: '; ',
+            prefix: 'leg.&nbsp;',
+          },
+          {
+            field: 'det',
+            label: 'Det.',
+            separator: ' ',
+            _menuOpen: true,
+            prefix: 'det.&nbsp;',
+          },
+          { field: 'detDate', label: 'Det date' },
+        ],
+        style: {
+          'height.mm': 9,
+          'width.mm': 62,
+          'text-align': 'right',
+        },
+        _id: 7,
+      },
+    ],
+    backSideLabelItems: [],
+    valueMap: {
+      system: {
+        'WGS84 and ETRS89, decimal degrees': 'wgs84dd',
+        'WGS84 or ETRS89, degrees minutes (seconds)': 'wgs84dms',
+        'Uniform grid (YKJ)': 'YKJ',
+      },
+    },
+  },
+};
