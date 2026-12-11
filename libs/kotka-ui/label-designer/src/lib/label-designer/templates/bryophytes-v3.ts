@@ -236,7 +236,7 @@ export const bryophytesV3: PresetSetup = {
           },
           {
             field: 'legID',
-            label: "Collector's ID",
+            label: 'Collector\'s ID',
             prefix: '<strong>Leg no</strong> ',
             separator: '',
           },
