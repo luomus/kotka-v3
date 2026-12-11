@@ -1,12 +1,5 @@
 @import "styles/bootstrap";
 
-.ag-body-viewport,
-.ag-center-cols-viewport,
-.ag-body-horizontal-scroll-viewport,
-.ag-body-vertical-scroll-viewport {
-  overscroll-behavior: contain;
-}
-
 .ag-floating-filter-full-body {
   overflow: initial;
 }
@@ -36,4 +29,8 @@
   .ag-root-wrapper {
     border: 0 !important;
   }
+}
+
+.contained-scroll-table .ag-body-viewport {
+  overscroll-behavior: contain;
 }
